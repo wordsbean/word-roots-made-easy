@@ -1,0 +1,21 @@
+# Windows 시스템 파일
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# 에디터/IDE
+.vscode/
+.idea/
+*.swp
+
+# 임시/백업 파일
+*.tmp
+*.bak
+*~
+
+# 압축 원본(배포 폴더엔 압축 풀어서 넣은 거라, 실수로 zip 자체가 같이 들어간 경우 대비)
+*.zip
+
+# 로컬 테스트용 파일 (혹시 남아있을 경우 대비)
+node_modules/
+package-lock.json
