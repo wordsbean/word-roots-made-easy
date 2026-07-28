@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Roots Made Easy - Lingo Power</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6B8F5C">
+<style>
+  :root {
+    --bg-sky: #D9B87A;
+    --trunk: #4A3423;
+    --leaf-light: #A8C39A;
+    --bud-accent: #E8A33D;
+    --ripe: #C98A3E;
+    --ripe-light: #E4C892;
+    --card-bg: #FBF3E1;
+    --card-border: #C9A66B;
+    --text-main: #4A3423;
+    --text-sub: #8A7358;
+    --accent: #6B8F5C;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    background: var(--bg-sky);
+    color: var(--text-main);
+    overflow: hidden;
+  }
+  .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .tree-img {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    height: 105vh; width: auto; max-width: none;
+    user-select: none; pointer-events: none;
+  }
+  .tree-frame {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    height: 105vh; aspect-ratio: 1 / 1;
+  }
+  .slot {
+    position: absolute;
+    width: 26px; height: 26px;
+    margin-left: -13px; margin-top: -13px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    background: transparent; border: none; padding: 0;
+    border-radius: 50%;
+    z-index: 20;
+    border: 2px solid var(--bud-accent);
+    background: radial-gradient(circle at 35% 30%, #FFF6DF, var(--bud-accent) 85%);
+    box-shadow: 0 3px 8px rgba(74,52,35,0.3);
+    animation: pulse 2.2s ease-in-out infinite;
+    transition: transform .2s;
+  }
+  .slot:hover { transform: scale(1.3); animation-play-state: paused; z-index: 25; }
+  .slot .label {
+    position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+    font-size: 9px; color: var(--text-main); background: rgba(251,243,225,0.85);
+    padding: 1px 4px; border-radius: 4px; white-space: nowrap; margin-top: 3px; pointer-events: none;
+  }
+  .slot.appear { animation: bloom .5s cubic-bezier(.34,1.56,.64,1), pulse 2.2s ease-in-out infinite .5s; }
+  @keyframes bloom { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 3px 8px rgba(74,52,35,0.3), 0 0 0 0 rgba(232,163,61,0.5); }
+    50% { box-shadow: 0 3px 8px rgba(74,52,35,0.3), 0 0 0 6px rgba(232,163,61,0); }
+  }
+  .slot.falling {
+    animation: fall .75s cubic-bezier(.55,.06,.68,.19) forwards;
+    pointer-events: none; z-index: 30;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(0) scale(1.15) rotate(0deg); opacity: 1; }
+    70%  { transform: translateY(60vh) scale(0.9) rotate(200deg); opacity: 1; }
+    100% { transform: translateY(68vh) scale(0.6) rotate(230deg); opacity: 0; }
+  }
+
+  .hud {
+    position: absolute; top: 20px; left: 20px;
+    background: rgba(251,243,225,0.9);
+    border: 1px solid var(--card-border);
+    border-radius: 10px; padding: 10px 16px;
+    font-size: 13px; color: var(--text-sub);
+    backdrop-filter: blur(4px); z-index: 50;
+    min-width: 190px;
+  }
+  .hud .total { color: var(--text-main); font-size: 15px; font-weight: 700; }
+  .hud .round { font-size: 11px; margin-top: 2px; color: var(--accent); font-weight: 600; }
+  .hud .bar { height: 5px; background: rgba(74,52,35,0.15); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .hud .bar-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; }
+
+  #hamburgerBtn { display: none; }
+
+  @media screen and (max-width: 640px) {
+    #hamburgerBtn {
+      display: block; position: fixed; top: 12px; left: 12px; z-index: 55;
+      width: 42px; height: 42px; border-radius: 50%; border: none;
+      background: var(--accent); color: #fff; font-size: 20px; cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    .hud {
+      display: none; top: 62px; left: 10px; right: 10px; min-width: 0;
+      padding: 8px 12px; font-size: 12px; max-height: 75vh; overflow-y: auto;
+    }
+    .hud.mobile-show { display: block; }
+    .hud .total { font-size: 13px; }
+    .hud button { padding: 7px !important; font-size: 12px !important; margin-top: 6px !important; }
+    .search-suggest { max-width: calc(100vw - 20px); }
+  }
+  .hud button {
+    margin-top: 8px; display: block; width: 100%;
+    background: var(--accent); color: #FBF3E1; border: none;
+    border-radius: 6px; padding: 6px 10px; font-size: 12px;
+    cursor: pointer; font-family: inherit;
+  }
+  .hud button:hover { filter: brightness(1.08); }
+  .hud button.secondary { background: #B08968; margin-top: 6px; }
+  .search-input {
+    width: 100%; box-sizing: border-box; padding: 7px 10px; margin-bottom: 6px;
+    border: 1px solid var(--card-border); border-radius: 6px; font-size: 12px;
+    font-family: inherit; background: #fff; color: var(--text-main);
+  }
+  .search-input:focus { outline: 2px solid var(--accent); }
+  .search-msg { font-size: 11px; margin-bottom: 6px; min-height: 14px; }
+  .search-msg.found { color: var(--accent); }
+  .search-msg.notfound { color: #B5695B; }
+  .search-wrap { position: relative; }
+  .search-suggest {
+    position: absolute; top: 100%; left: 0; right: 0; margin-top: 2px;
+    background: #fff; border: 1px solid var(--card-border); border-radius: 8px;
+    max-height: 280px; overflow-y: auto; z-index: 60;
+    box-shadow: 0 6px 16px rgba(74,52,35,0.25); display: none;
+  }
+  .search-suggest.show { display: block; }
+  .search-suggest .group-label { font-size: 10px; color: var(--text-sub); padding: 6px 10px 2px; text-transform: uppercase; letter-spacing: .05em; }
+  .search-suggest .item { padding: 7px 10px; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; gap: 6px; }
+  .match-hl { color: var(--accent); font-weight: 800; background: rgba(107,143,92,0.18); border-radius: 3px; padding: 0 1px; }
+  .search-suggest .item:hover, .search-suggest .item.active { background: var(--leaf-light); }
+  .search-suggest .item .meaning { color: var(--text-sub); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90px; }
+  .search-suggest .empty { padding: 10px; font-size: 12px; color: var(--text-sub); text-align: center; }
+
+  .harvest-dock {
+    position: absolute; top: 0; right: 0; bottom: 0;
+    width: 96px;
+    display: flex; flex-direction: column-reverse;
+    align-items: center; gap: 10px;
+    padding: 16px 8px 16px;
+    overflow-y: auto;
+    background: linear-gradient(270deg, rgba(185,147,90,0.35), rgba(185,147,90,0));
+    z-index: 15;
+  }
+  .day-layer { width: 100%; display: flex; flex-direction: column; align-items: center; animation: layerIn .35s cubic-bezier(.34,1.2,.64,1); }
+  @keyframes layerIn { 0% { transform: translateY(12px) scale(0.9); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+  .day-label { font-size: 10px; color: var(--text-main); background: rgba(251,243,225,0.88); padding: 2px 7px; border-radius: 8px; margin-bottom: 5px; white-space: nowrap; }
+  .day-fruits { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: 100%; }
+  .basket-item {
+    flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--ripe-light), var(--ripe) 80%);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 2px 4px rgba(74,52,35,0.3);
+    animation: land .4s cubic-bezier(.34,1.56,.64,1);
+  }
+  .basket-item img { width: 14px; height: 14px; opacity: 0.85; }
+  .basket-item:hover { transform: scale(1.15); }
+  @keyframes land { 0% { transform: scale(0.4) translateY(-10px); opacity: 0.4; } 60% { transform: scale(1.1); } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <img class="tree-img" src="images/wordroot.png" alt="wordroot tree">
+  <div class="tree-frame" id="treeFrame"></div>
+
+  <button id="hamburgerBtn">☰</button>
+  <div class="hud" id="hudPanel">
+    <select id="uiLangSelect" style="margin-bottom:6px;padding:6px;border-radius:6px;font-size:12px;width:100%;">
+      <option value="ko">🇰🇷 한국어</option>
+      <option value="en">🇺🇸 English</option>
+    </select>
+    <input id="searchBox" class="search-input" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="🔍 어근 또는 단어 검색 (예: bio, biology)" autocomplete="off">
+    <div id="searchSuggest" class="search-suggest"></div>
+    <div id="searchMsg" class="search-msg"></div>
+    <div class="total">🧺 <span id="fruitCount">0</span> / 655 <span data-i18n="fruitCountSuffix">어근 수확</span></div>
+    <div class="round" id="roundLabel">Round 1 / 8</div>
+    <div class="bar"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
+    <button id="resetBtn" class="secondary" data-i18n="resetBtn">진행상황 초기화</button>
+    <button class="secondary" data-i18n="progressPageBtn" onclick="location.href='progress.html'">📊 학습 진행상황</button>
+  </div>
+
+  <div class="harvest-dock" id="basket"></div>
+</div>
+
+<script src="data/i18n.js"></script>
+<script src="data/tree_data.js"></script>
+<script src="data/search_index.js"></script>
+<script>
+const ROOTS = FULL.roots;                       // { root_id: {...} } 656개
+const SLOTS = FULL.slots;                        // 87개 물리 슬롯
+const ALL_ROOT_IDS = Object.keys(ROOTS);
+
+// 모바일: 햄버거로 HUD 패널 열고닫기
+document.getElementById('hamburgerBtn').addEventListener('click', () => {
+  document.getElementById('hudPanel').classList.toggle('mobile-show');
+});
+
+
+// UI 현지화 초기화
+WordrootI18N.applyUILang(WordrootI18N.getUILang());
+document.getElementById('uiLangSelect').value = WordrootI18N.getUILang();
+document.getElementById('uiLangSelect').addEventListener('change', (e) => {
+  WordrootI18N.applyUILang(e.target.value);
+});
+
+const SLOT_COUNT = SLOTS.length;
+const TOTAL = ALL_ROOT_IDS.length;
+const TOTAL_ROUNDS = Math.ceil(TOTAL / SLOT_COUNT);
+const STORAGE_KEY = 'wordroot_state_v1';
+
+const frame = document.getElementById('treeFrame');
+const basket = document.getElementById('basket');
+
+let state = loadState();
+if (state) {
+  if (Array.isArray(state.harvested) && state.harvested.length > 0 && typeof state.harvested[0] === 'string') {
+    const fallbackDay = new Date().toISOString().slice(0, 10);
+    state.harvested = state.harvested.map(rootId => ({ root_id: rootId, day: fallbackDay }));
+  }
+  if (state.dayOffset === undefined) state.dayOffset = 0;
+  saveState();
+}
+if (!state) {
+  const active = {};
+  SLOTS.forEach((s, i) => { if (ALL_ROOT_IDS[i]) active[s.slot_id] = ALL_ROOT_IDS[i]; });
+  state = { active, queue: ALL_ROOT_IDS.slice(SLOT_COUNT), harvested: [], dayOffset: 0 };
+  saveState();
+}
+
+function loadState() {
+  try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; }
+  catch (e) { console.warn('상태 로드 실패', e); return null; }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch (e) { console.warn('상태 저장 실패', e); }
+}
+
+function updateHud() {
+  const n = state.harvested.length;
+  document.getElementById('fruitCount').textContent = n;
+  document.getElementById('barFill').style.width = (n / TOTAL * 100) + '%';
+  const round = Math.min(TOTAL_ROUNDS, Math.floor(n / SLOT_COUNT) + 1);
+  document.getElementById('roundLabel').textContent = 'Round ' + round + ' / ' + TOTAL_ROUNDS;
+}
+
+function renderTree() {
+  frame.innerHTML = '';
+  SLOTS.forEach(s => {
+    const rootId = state.active[s.slot_id];
+    if (!rootId) return;
+    const r = ROOTS[rootId];
+    const btn = document.createElement('button');
+    btn.className = 'slot';
+    btn.style.left = (s.x * 100) + '%';
+    btn.style.top = (s.y * 100) + '%';
+    btn.dataset.slotId = s.slot_id;
+    btn.dataset.rootId = rootId;
+    btn.title = r.element;
+    // 클릭 = 그 root의 작은나무 페이지로 이동 (수확은 그 페이지에서 완료 후 돌아올 때 처리)
+    btn.addEventListener('click', () => {
+      location.href = 'detail.html?root=' + encodeURIComponent(rootId);
+    });
+    frame.appendChild(btn);
+  });
+}
+
+function currentDayKey() {
+  const base = new Date();
+  base.setDate(base.getDate() + (state.dayOffset || 0));
+  return base.toISOString().slice(0, 10);
+}
+function formatDayLabel(key) { const [y,m,dd] = key.split('-'); return m+'/'+dd; }
+
+function getOrCreateDayLayer(dayKey) {
+  let layer = basket.querySelector('[data-day="'+dayKey+'"]');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.className = 'day-layer';
+    layer.dataset.day = dayKey;
+    const label = document.createElement('div');
+    label.className = 'day-label';
+    label.textContent = formatDayLabel(dayKey);
+    const fruits = document.createElement('div');
+    fruits.className = 'day-fruits';
+    layer.appendChild(label); layer.appendChild(fruits);
+    basket.appendChild(layer);
+  }
+  return layer;
+}
+function addToBasket(r, dayKey) {
+  dayKey = dayKey || currentDayKey();
+  const layer = getOrCreateDayLayer(dayKey);
+  const item = document.createElement('div');
+  item.className = 'basket-item';
+  item.dataset.rootId = r.root_id;
+  const img = document.createElement('img');
+  img.src = 'icons/' + r.icon_file;
+  item.appendChild(img);
+  item.title = r.element + ' (클릭하면 다시 보기)';
+  item.style.cursor = 'pointer';
+  item.addEventListener('click', () => {
+    location.href = 'detail.html?root=' + encodeURIComponent(r.root_id);
+  });
+  layer.querySelector('.day-fruits').appendChild(item);
+}
+
+// root_id 하나를 수확 완료 처리 (state 변경 + 저장 + 갱신). 애니메이션 여부 선택 가능.
+function completeHarvest(rootId, animate) {
+  const slotId = Object.keys(state.active).find(sid => state.active[sid] === rootId);
+  if (!slotId) return; // 이미 처리됐거나 없는 root
+  const dayKey = currentDayKey();
+
+  const finish = () => {
+    delete state.active[slotId];
+    state.harvested.push({ root_id: rootId, day: dayKey });
+    addToBasket(ROOTS[rootId], dayKey);
+    if (state.queue.length > 0) {
+      const nextId = state.queue.shift();
+      state.active[slotId] = nextId;
+    }
+    saveState();
+    updateHud();
+    renderTree();
+    const again = frame.querySelector('[data-slot-id="'+slotId+'"]');
+    if (again) again.classList.add('appear');
+  };
+
+  if (animate) {
+    const btn = frame.querySelector('[data-slot-id="'+slotId+'"]');
+    if (btn) { btn.classList.add('falling'); setTimeout(finish, 750); return; }
+  }
+  finish();
+}
+
+function findRootByElement(query) {
+  const q = query.toLowerCase().trim();
+  let exact = null, partial = null;
+  for (const rid of ALL_ROOT_IDS) {
+    const tokens = ROOTS[rid].element.toLowerCase().split(/[,\s]+/).map(t => t.replace(/[-]/g, ''));
+    if (tokens.includes(q)) { exact = rid; break; }
+    if (!partial && ROOTS[rid].element.toLowerCase().includes(q)) partial = rid;
+  }
+  return exact || partial;
+}
+
+function buildSuggestions(query) {
+  const q = query.toLowerCase().trim();
+
+  const rootPrefix = [], rootSubstr = [];
+  for (const rid of ALL_ROOT_IDS) {
+    const tokens = ROOTS[rid].element.toLowerCase().split(/[,\s]+/).map(t => t.replace(/-/g, ''));
+    if (tokens.some(t => t.startsWith(q))) rootPrefix.push(rid);
+    else if (tokens.some(t => t.includes(q))) rootSubstr.push(rid);
+  }
+  const rootHits = [...rootPrefix, ...rootSubstr].slice(0, 8);
+
+  const allWords = [...Object.keys(WORD_TO_ROOT), ...ORPHAN_WORDS];
+  const wordPrefix = [], wordSubstr = [];
+  for (const word of allWords) {
+    if (word.startsWith(q)) wordPrefix.push(word);
+    else if (q.length >= 2 && word.includes(q)) wordSubstr.push(word); // 2글자 미만은 중간일치 결과가 너무 많아져서 접두사만
+  }
+  wordPrefix.sort((a, b) => a.length - b.length || a.localeCompare(b));
+  wordSubstr.sort((a, b) => a.length - b.length || a.localeCompare(b));
+  const wordHits = [...wordPrefix, ...wordSubstr].slice(0, 15);
+
+  return { rootHits, wordHits };
+}
+
+function highlightMatch(text, query) {
+  if (!query) return text;
+  const idx = text.toLowerCase().indexOf(query.toLowerCase());
+  if (idx === -1) return text;
+  return text.slice(0, idx) + '<span class="match-hl">' + text.slice(idx, idx + query.length) + '</span>' + text.slice(idx + query.length);
+}
+
+function renderSuggestions(query) {
+  const box = document.getElementById('searchSuggest');
+  const q = query.trim();
+  if (!q) { box.classList.remove('show'); box.innerHTML = ''; return; }
+
+  const { rootHits, wordHits } = buildSuggestions(q);
+  if (rootHits.length === 0 && wordHits.length === 0) {
+    box.innerHTML = '<div class="empty">' + WordrootI18N.t('searchEmpty') + '</div>';
+    box.classList.add('show');
+    return;
+  }
+  let html = '';
+  if (rootHits.length) {
+    html += '<div class="group-label">' + WordrootI18N.t('searchGroupRoot') + '</div>';
+    html += rootHits.map(rid =>
+      `<div class="item" data-type="root" data-id="${rid}"><b>${highlightMatch(ROOTS[rid].element, q)}</b><span class="meaning">${ROOTS[rid].meaning}</span></div>`
+    ).join('');
+  }
+  if (wordHits.length) {
+    html += '<div class="group-label">' + WordrootI18N.t('searchGroupWord') + '</div>';
+    html += wordHits.map(w =>
+      `<div class="item" data-type="word" data-id="${w}"><span>${highlightMatch(w, q)}</span></div>`
+    ).join('');
+  }
+  box.innerHTML = html;
+  box.classList.add('show');
+
+  box.querySelectorAll('.item').forEach(el => {
+    el.addEventListener('click', () => {
+      if (el.dataset.type === 'root') {
+        location.href = 'detail.html?root=' + encodeURIComponent(el.dataset.id);
+      } else {
+        const rid = WORD_TO_ROOT[el.dataset.id] || ALL_ROOT_IDS[0]; // orphan 단어는 임의 root를 앵커로 사용 (detail.html이 전역사전에서 바로 찾아 보여줌)
+        location.href = 'detail.html?root=' + encodeURIComponent(rid) + '&word=' + encodeURIComponent(el.dataset.id);
+      }
+    });
+  });
+}
+
+const searchBoxEl = document.getElementById('searchBox');
+searchBoxEl.addEventListener('input', (e) => renderSuggestions(e.target.value));
+searchBoxEl.addEventListener('focus', (e) => { if (e.target.value.trim()) renderSuggestions(e.target.value); });
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.hud')) document.getElementById('searchSuggest').classList.remove('show');
+});
+searchBoxEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') document.getElementById('searchSuggest').classList.remove('show');
+  if (e.key !== 'Enter') return;
+  const query = e.target.value.trim();
+  if (!query) return;
+  const msg = document.getElementById('searchMsg');
+  const rootMatch = findRootByElement(query);
+  if (rootMatch) { location.href = 'detail.html?root=' + encodeURIComponent(rootMatch); return; }
+  const wordMatch = WORD_TO_ROOT[query.toLowerCase()];
+  if (wordMatch) { location.href = 'detail.html?root=' + encodeURIComponent(wordMatch) + '&word=' + encodeURIComponent(query.toLowerCase()); return; }
+  if (ORPHAN_WORDS.includes(query.toLowerCase())) {
+    location.href = 'detail.html?root=' + encodeURIComponent(ALL_ROOT_IDS[0]) + '&word=' + encodeURIComponent(query.toLowerCase());
+    return;
+  }
+  msg.textContent = '"' + query + '"' + WordrootI18N.t('searchNotFound');
+  msg.className = 'search-msg notfound';
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('저장된 수확 기록을 전부 초기화할까요?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+});
+
+// bio 상세 페이지에서 "학습완료"로 돌아온 경우 처리: index.html?harvested=r0152
+(function handleReturnFromDetail() {
+  const params = new URLSearchParams(location.search);
+  const harvestedRoot = params.get('harvested');
+  if (harvestedRoot && state.active[Object.keys(state.active).find(sid => state.active[sid] === harvestedRoot)] !== undefined) {
+    // 위 조건은 항상 true 형태라 단순화: active에 있으면 처리
+  }
+  if (harvestedRoot && Object.values(state.active).includes(harvestedRoot)) {
+    completeHarvest(harvestedRoot, false);
+  }
+  if (harvestedRoot) {
+    history.replaceState({}, '', location.pathname);
+  }
+})();
+
+// 초기 바구니 복원
+[...state.harvested].sort((a,b) => (a.day||'').localeCompare(b.day||'')).forEach(h => {
+  if (ROOTS[h.root_id]) addToBasket(ROOTS[h.root_id], h.day);
+});
+updateHud();
+renderTree();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js").catch(() => {});
+}
+</script>
+</body>
+</html>

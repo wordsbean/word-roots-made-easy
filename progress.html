@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Word Roots Made Easy - Lingo Power (진행상황)</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6B8F5C">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    background: #E8D9B5; color: #4A3423; padding: 24px;
+  }
+  :root {
+    --paper: #FBF3E1; --shadow: 0 2px 10px rgba(74,52,35,0.12);
+    --teal-deep: #6B8F5C; --teal: #6B8F5C; --ink: #4A3423; --ink-soft: #8A7358;
+    --line: #C9A66B; --slip: #E8EFD8; --gold: #B08968; --sage: #6B8F5C;
+    --f-display: inherit; --f-ui: inherit;
+  }
+  .top-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .top-row h1 { font-size: 20px; margin: 0; flex: 1; }
+  .nav-btn { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; cursor: pointer; font-size: 13px; color: var(--ink); text-decoration: none; }
+  .nav-btn:hover { filter: brightness(1.05); }
+  #progress-page { max-width: 900px; margin: 0 auto; }
+
+  .progress-stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .progress-stat-card { background: var(--paper); border-radius: 12px; padding: 16px 14px; text-align: center; box-shadow: var(--shadow); }
+  .progress-stat-num { font-size: 28px; font-weight: 700; color: var(--teal-deep); }
+  .progress-stat-label { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+
+  .progress-bar-outer { width: 100%; height: 10px; border-radius: 6px; background: rgba(0,0,0,.08); overflow: hidden; margin-bottom: 22px; }
+  .progress-bar-inner { height: 100%; background: var(--teal); border-radius: 6px; transition: width .3s ease; width: 0%; }
+
+  .progress-calendar-section { background: var(--paper); border-radius: 12px; box-shadow: var(--shadow); padding: 16px 18px; margin-bottom: 18px; }
+  .progress-calendar-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .cal-nav-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--slip); color: var(--teal-deep); font-size: 15px; cursor: pointer; }
+  .cal-nav-btn:hover { background: rgba(107,143,92,.15); }
+  .cal-month-title { font-size: 16px; font-weight: 700; color: var(--ink); min-width: 120px; text-align: center; }
+  .cal-weekday-row, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-weekday-row { margin-bottom: 4px; }
+  .cal-weekday { text-align: center; font-size: 11px; color: var(--ink-soft); padding: 4px 0; }
+  .cal-day { aspect-ratio: 1; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: default; font-size: 12.5px; color: var(--ink); position: relative; }
+  .cal-day.is-empty { visibility: hidden; }
+  .cal-day.has-study { background: rgba(107,143,92,.18); cursor: pointer; font-weight: 700; }
+  .cal-day.has-study:hover { background: rgba(107,143,92,.3); }
+  .cal-day.is-today { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .cal-day-badge { font-size: 9.5px; color: #fff; background: var(--teal); border-radius: 8px; padding: 0 5px; margin-top: 2px; line-height: 1.4; }
+  .cal-legend { font-size: 11px; color: var(--ink-soft); margin-top: 6px; }
+  .cal-day-detail { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
+  .cal-day-detail-title { font-weight: 700; margin-bottom: 6px; color: var(--teal-deep); }
+  .cal-day-detail-list { display: flex; flex-direction: column; gap: 3px; }
+  .cal-day-detail-item { font-size: 12.5px; color: var(--ink); padding: 2px 0; cursor: pointer; }
+  .cal-day-detail-item:hover { text-decoration: underline; }
+
+  .progress-section-title { font-size: 17px; color: var(--ink); margin: 0 0 10px; }
+  .filter-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .filter-btn { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 6px 14px; font-size: 12.5px; cursor: pointer; color: var(--ink); }
+  .filter-btn.active { background: var(--teal-deep); color: #fff; border-color: var(--teal-deep); }
+  .progress-theme-search { width: 100%; box-sizing: border-box; padding: 8px 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid var(--line); font-size: 13px; font-family: inherit; }
+  .progress-theme-list { background: var(--paper); border-radius: 12px; box-shadow: var(--shadow); max-height: 46vh; overflow-y: auto; }
+  .progress-theme-row { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--line); font-size: 13.5px; cursor: pointer; }
+  .progress-theme-row:last-child { border-bottom: none; }
+  .progress-theme-row:hover { background: rgba(107,143,92,.08); }
+  .progress-theme-row.is-complete { color: var(--sage); }
+  .progress-theme-check { width: 18px; text-align: center; flex: 0 0 auto; }
+  .progress-theme-name { flex: 0 0 90px; font-weight: 700; }
+  .progress-theme-meaning { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); font-size: 12px; }
+  .progress-theme-status { font-size: 11px; padding: 2px 8px; border-radius: 10px; flex: 0 0 auto; }
+  .status-done { background: rgba(107,143,92,.2); color: var(--teal-deep); }
+  .status-progress { background: rgba(176,137,104,.2); color: var(--gold); }
+  .status-none { background: rgba(0,0,0,.06); color: var(--ink-soft); }
+
+  .print-row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .print-btn { background: var(--gold); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 12.5px; cursor: pointer; }
+  #progress-print-export { display: none; }
+  #progress-print-export.preview {
+    display: block; background: var(--paper); border-radius: 12px; box-shadow: var(--shadow);
+    padding: 16px 18px; margin-top: 14px; max-height: 60vh; overflow-y: auto;
+  }
+  #progress-print-export .export-row { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  #progress-print-export .export-name { font-weight: 700; color: var(--teal-deep); }
+  #progress-print-export .export-status { font-size: 11px; color: var(--ink-soft); }
+  #progress-print-export .export-word { padding: 4px 0 4px 12px; border-left: 2px solid var(--line); margin: 4px 0; font-size: 12.5px; }
+  #progress-print-export .export-tree { margin: 10px 0; }
+  .export-grid { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 8px; }
+  .export-grid th, .export-grid td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; }
+  .export-grid th { background: var(--slip); color: var(--teal-deep); }
+  #progress-print-export .export-ex-en { font-size: 11px; color: var(--ink); padding-left: 8px; }
+  #progress-print-export .export-ex-tr { font-size: 11px; color: var(--gold); padding-left: 8px; margin-bottom: 3px; }
+
+  @media screen and (max-width: 640px) {
+    body { padding: 12px; }
+    .top-row { flex-wrap: wrap; }
+    .top-row h1 { font-size: 17px; }
+    .progress-stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .cal-day { font-size: 11px; }
+    .progress-theme-row { flex-wrap: wrap; }
+    .progress-theme-meaning { flex: 1 1 100%; white-space: normal; }
+  }
+
+  @media print {
+    body { background: #fff !important; padding: 0 !important; }
+    .top-row, .filter-row, .progress-theme-search, .print-row, .progress-calendar-section { display: none !important; }
+    .no-print { display: none !important; }
+    #progress-print-export { display: block !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; }
+    .export-row { break-inside: avoid-page; border-bottom: 2px solid #999; padding: 10px 0; margin-bottom: 6px; }
+    .export-name { font-weight: 700; font-size: 15px; color: #2d4a1f; }
+    .export-meaning { color: #555; font-size: 12px; margin-bottom: 4px; }
+    .export-status { font-size: 10.5px; color: #888; margin-bottom: 6px; }
+    .export-word { break-inside: avoid; padding: 4px 0 4px 12px; border-left: 2px solid #ddd; margin: 4px 0; }
+    .export-tree { break-inside: avoid; margin: 8px 0; }
+    .export-grid { break-inside: avoid; width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 6px; }
+    .export-grid th, .export-grid td { border: 1px solid #999; padding: 3px 5px; }
+    .export-grid th { background: #eee !important; }
+    .export-word-line { font-size: 11.5px; color: #333; }
+    .export-word-line b { color: #2d4a1f; }
+    .export-ex-en { font-size: 10px; color: #444; margin-top: 2px; padding-left: 8px; }
+    .export-ex-tr { font-size: 10px; color: #777; padding-left: 8px; margin-bottom: 2px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-page">
+  <div class="top-row no-print">
+    <a class="nav-btn" href="index.html" data-i18n="backToAllTrees">← 전체 나무로</a>
+    <h1 data-i18n="progressPageTitle">📊 학습 진행상황</h1>
+    <select id="uiLangSelect" class="nav-btn" style="cursor:pointer;">
+      <option value="ko">🇰🇷 한국어</option>
+      <option value="en">🇺🇸 English</option>
+    </select>
+  </div>
+
+  <div class="progress-calendar-section no-print">
+    <div class="progress-calendar-header">
+      <button type="button" id="cal-prev-month" class="cal-nav-btn">‹</button>
+      <span id="cal-month-title" class="cal-month-title">—</span>
+      <button type="button" id="cal-next-month" class="cal-nav-btn">›</button>
+      <button type="button" id="btn-reset-history" class="filter-btn" style="margin-left:auto;" data-i18n="calResetBtn">학습 이력 초기화</button>
+    </div>
+    <div class="cal-weekday-row" id="cal-weekday-row"></div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-legend" data-i18n="calLegend">학습한 날 (숫자 = 방문한 어근 수)</div>
+    <div class="cal-day-detail" id="cal-day-detail" style="display:none;"></div>
+  </div>
+
+  <div class="progress-stats-row no-print">
+    <div class="progress-stat-card">
+      <div class="progress-stat-num" id="prog-visited-num">0</div>
+      <div class="progress-stat-label" data-i18n="statVisited">방문한 어근</div>
+    </div>
+    <div class="progress-stat-card">
+      <div class="progress-stat-num" id="prog-done-num">0</div>
+      <div class="progress-stat-label" data-i18n="statDone">학습완료</div>
+    </div>
+    <div class="progress-stat-card">
+      <div class="progress-stat-num" id="prog-percent-num">0%</div>
+      <div class="progress-stat-label" data-i18n="statPercent">전체 진행률</div>
+    </div>
+    <div class="progress-stat-card">
+      <div class="progress-stat-num" id="prog-total-num">655</div>
+      <div class="progress-stat-label" data-i18n="statTotal">전체 어근</div>
+    </div>
+  </div>
+  <div class="progress-bar-outer no-print"><div class="progress-bar-inner" id="prog-bar-inner"></div></div>
+
+  <h3 class="progress-section-title no-print" data-i18n="sectionTitleList">어근별 진행 현황</h3>
+  <div class="filter-row no-print">
+    <button class="filter-btn active" data-filter="all" data-i18n="filterAll">전체</button>
+    <button class="filter-btn" data-filter="done" data-i18n="filterDone">학습완료</button>
+    <button class="filter-btn" data-filter="progress" data-i18n="filterProgress">학습중</button>
+    <button class="filter-btn" data-filter="none" data-i18n="filterNone">미학습</button>
+  </div>
+  <input id="progress-search" class="progress-theme-search no-print" data-i18n-placeholder="listSearchPlaceholder" placeholder="어근 검색…" />
+  <div id="progress-list" class="progress-theme-list no-print"></div>
+
+  <div class="print-row no-print">
+    <select id="printTgtLang" class="filter-btn" style="cursor:pointer;">
+      <option value="en">🇺🇸 English (기본, 빠름)</option>
+      <option value="ko">🇰🇷 한국어</option>
+      <option value="ja">🇯🇵 日本語</option>
+      <option value="zh">🇨🇳 中文</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="vi">🇻🇳 Tiếng Việt</option>
+      <option value="th">🇹🇭 ไทย</option>
+      <option value="id">🇮🇩 Bahasa Indonesia</option>
+      <option value="tl">🇵🇭 Filipino</option>
+      <option value="mn">🇲🇳 Монгол</option>
+    </select>
+    <button class="print-btn" id="btn-print-all" data-i18n="printAllBtn">👁 전체 목록 미리보기 생성</button>
+    <button class="print-btn" id="btn-print-done" data-i18n="printDoneBtn">👁 학습완료만 미리보기 생성</button>
+    <button class="print-btn" id="btn-print-none" data-i18n="printNoneBtn">👁 미학습만 미리보기 생성</button>
+  </div>
+  <div class="no-print" style="font-size:11.5px;color:var(--ink-soft);margin-top:4px;">
+    <span data-i18n="printHelperNote">⚠ 예문은 "학습완료만"에서만 포함돼요. 영어 외 언어를 선택하면 단어뜻 번역 때문에 특히 "전체 목록"은 시간이 오래 걸릴 수 있어요 (한 번 번역된 내용은 캐시에 저장돼서 다음부턴 빨라집니다).</span>
+  </div>
+  <div id="printProgressMsg" class="no-print" style="font-size:12px;color:var(--ink-soft);margin-top:6px;"></div>
+  <button class="print-btn no-print" id="btnActuallyPrint" style="display:none;margin-top:10px;background:var(--teal-deep);" data-i18n="printNowBtn">🖨 위 내용 확인했어요 - 지금 인쇄/PDF</button>
+
+  <div id="progress-print-export"></div>
+</div>
+
+<script src="data/i18n.js"></script>
+<script src="data/detail_data.js"></script>
+<script src="data/translate.js"></script>
+<script>
+// ROOTS/WORDS는 data/detail_data.js에서 이미 선언됨 (word_keys 포함된 버전 사용)
+const ALL_ROOT_IDS = Object.keys(ROOTS);
+
+const STUDY_LOG_KEY = 'wordroot_study_log';
+const VISITED_KEY = 'wordroot_visited_roots';
+const STATE_KEY = 'wordroot_state_v1';
+
+function loadStudyLog() {
+  try { return JSON.parse(localStorage.getItem(STUDY_LOG_KEY) || '{}'); } catch (e) { return {}; }
+}
+function loadVisited() {
+  try { return new Set(JSON.parse(localStorage.getItem(VISITED_KEY) || '[]')); } catch (e) { return new Set(); }
+}
+function loadCompleted() {
+  // index.html의 수확(학습완료) 상태를 그대로 재사용
+  try {
+    const state = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
+    const harvested = state.harvested || [];
+    return new Set(harvested.map(h => h.root_id));
+  } catch (e) { return new Set(); }
+}
+
+let studyLog = loadStudyLog();
+let visitedRoots = loadVisited();
+let completedRoots = loadCompleted();
+let currentFilter = 'all';
+let calYear, calMonth;
+
+function todayKey(d) {
+  d = d || new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getStatus(rid) {
+  if (completedRoots.has(rid)) return 'done';
+  if (visitedRoots.has(rid)) return 'progress';
+  return 'none';
+}
+
+function renderProgressPage() {
+  visitedRoots = loadVisited();
+  completedRoots = loadCompleted();
+  const total = ALL_ROOT_IDS.length;
+  const visitedCount = visitedRoots.size;
+  const doneCount = completedRoots.size;
+  const percent = total ? Math.round((doneCount / total) * 100) : 0;
+
+  document.getElementById('prog-visited-num').textContent = visitedCount;
+  document.getElementById('prog-done-num').textContent = doneCount;
+  document.getElementById('prog-percent-num').textContent = percent + '%';
+  document.getElementById('prog-total-num').textContent = total;
+  document.getElementById('prog-bar-inner').style.width = percent + '%';
+
+  renderRootList(document.getElementById('progress-search').value);
+
+  if (calYear === undefined) {
+    const now = new Date();
+    calYear = now.getFullYear();
+    calMonth = now.getMonth();
+  }
+  renderCalendar(calYear, calMonth);
+}
+
+function renderRootList(filterText) {
+  const listEl = document.getElementById('progress-list');
+  listEl.innerHTML = '';
+  const filter = (filterText || '').trim().toLowerCase();
+
+  const statusLabel = { done: WordrootI18N.t('statusDone'), progress: WordrootI18N.t('statusProgress'), none: WordrootI18N.t('statusNone') };
+  const statusClass = { done: 'status-done', progress: 'status-progress', none: 'status-none' };
+
+  ALL_ROOT_IDS.forEach(rid => {
+    const r = ROOTS[rid];
+    const status = getStatus(rid);
+    if (currentFilter !== 'all' && status !== currentFilter) return;
+    if (filter && !r.element.toLowerCase().includes(filter) && !r.meaning.toLowerCase().includes(filter)) return;
+
+    const row = document.createElement('div');
+    row.className = 'progress-theme-row' + (status === 'done' ? ' is-complete' : '');
+    row.innerHTML = `
+      <span class="progress-theme-check">${status === 'done' ? '✓' : ''}</span>
+      <span class="progress-theme-name">${r.element}</span>
+      <span class="progress-theme-meaning">${r.meaning}</span>
+      <span class="progress-theme-status ${statusClass[status]}">${statusLabel[status]}</span>
+    `;
+    row.addEventListener('click', () => { location.href = 'detail.html?root=' + encodeURIComponent(rid); });
+    listEl.appendChild(row);
+  });
+
+  if (!listEl.children.length) {
+    listEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--ink-soft);font-size:13px;">${WordrootI18N.t('listEmpty')}</div>`;
+  }
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderRootList(document.getElementById('progress-search').value);
+  });
+});
+document.getElementById('progress-search').addEventListener('input', (e) => renderRootList(e.target.value));
+
+/* ---------- 캘린더 ---------- */
+function renderCalendarWeekdays() {
+  const row = document.getElementById('cal-weekday-row');
+  row.innerHTML = ['일','월','화','수','목','금','토'].map(w => `<div class="cal-weekday">${w}</div>`).join('');
+}
+
+function renderCalendar(year, month) {
+  calYear = year; calMonth = month;
+  document.getElementById('cal-month-title').textContent = `${year}년 ${month + 1}월`;
+  renderCalendarWeekdays();
+
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  document.getElementById('cal-day-detail').style.display = 'none';
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const todayStr = todayKey();
+
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'cal-day is-empty';
+    grid.appendChild(empty);
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const cell = document.createElement('div');
+    const studied = studyLog[dateKey] || [];
+    cell.className = 'cal-day' + (studied.length ? ' has-study' : '') + (dateKey === todayStr ? ' is-today' : '');
+    cell.innerHTML = `<span>${d}</span>` + (studied.length ? `<span class="cal-day-badge">${studied.length}</span>` : '');
+    if (studied.length) cell.addEventListener('click', () => showCalendarDayDetail(dateKey, studied));
+    grid.appendChild(cell);
+  }
+}
+
+function showCalendarDayDetail(dateKey, rootIds) {
+  const detailEl = document.getElementById('cal-day-detail');
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const items = rootIds.map(rid => {
+    const r = ROOTS[rid];
+    if (!r) return '';
+    return `<div class="cal-day-detail-item" data-rid="${rid}">${r.element} — ${r.meaning}</div>`;
+  }).join('');
+  detailEl.innerHTML = `<div class="cal-day-detail-title">${y}년 ${m}월 ${d}일 학습한 어근 (${rootIds.length}개)</div><div class="cal-day-detail-list">${items}</div>`;
+  detailEl.style.display = 'block';
+  detailEl.querySelectorAll('.cal-day-detail-item').forEach(el => {
+    el.addEventListener('click', () => { location.href = 'detail.html?root=' + encodeURIComponent(el.dataset.rid); });
+  });
+}
+
+document.getElementById('cal-prev-month').addEventListener('click', () => {
+  let y = calYear, m = calMonth - 1;
+  if (m < 0) { m = 11; y--; }
+  renderCalendar(y, m);
+});
+document.getElementById('cal-next-month').addEventListener('click', () => {
+  let y = calYear, m = calMonth + 1;
+  if (m > 11) { m = 0; y++; }
+  renderCalendar(y, m);
+});
+document.getElementById('btn-reset-history').addEventListener('click', () => {
+  if (!confirm('학습 이력(방문기록/캘린더/열람한 단어)을 초기화할까요? 나무의 수확 상태는 유지됩니다.')) return;
+  studyLog = {};
+  localStorage.setItem(STUDY_LOG_KEY, '{}');
+  localStorage.setItem(VISITED_KEY, '[]');
+  localStorage.setItem('wordroot_visited_words', '{}');
+  renderProgressPage();
+});
+
+/* ---------- 인쇄/PDF ---------- */
+async function localizeText(enText, koText, tgtLang) {
+  if (!enText && !koText) return '';
+  if (tgtLang === 'en') return enText || koText || '';
+  if (tgtLang === 'ko') return koText || enText || '';
+  return await WordrootTranslate.translate(enText || koText || '', tgtLang, 'en');
+}
+
+// 어원계통도: root를 위에, 파생 단어들을 아래에 나열한 SVG 가계도 (detail.html과 동일 로직)
+function buildEtymologyTreeSVG(rootLabel, rootMeaning, words) {
+  if (!words.length) return '';
+  const boxW = 108, boxH = 38, gapX = 12, gapY = 54;
+  const cols = Math.min(words.length, 6);
+  const rows = Math.ceil(words.length / cols);
+  const svgW = cols * (boxW + gapX) - gapX + 40;
+  const rootBoxH = 52;
+  const svgH = 128 + rows * (boxH + gapY);
+  const rootX = svgW / 2;
+  const rootY = 40;
+  const meaningShort = (rootMeaning || '').length > 34 ? rootMeaning.slice(0, 33) + '…' : (rootMeaning || '');
+  const rootBoxW = Math.max(140, Math.max(rootLabel.length * 12, meaningShort.length * 7) + 30);
+
+  let childrenSvg = '';
+  words.forEach((w, i) => {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const rowCount = (row === rows - 1) ? (words.length - row * cols) : cols;
+    const rowW = rowCount * (boxW + gapX) - gapX;
+    const rowStartX = (svgW - rowW) / 2;
+    const x = rowStartX + col * (boxW + gapX);
+    const y = 116 + row * (boxH + gapY);
+    const cx = x + boxW / 2;
+    childrenSvg += `<path d="M ${rootX} ${rootY + rootBoxH / 2} L ${rootX} ${y - 14} L ${cx} ${y - 14} L ${cx} ${y}" fill="none" stroke="#B08968" stroke-width="1.4" />`;
+    childrenSvg += `<rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="8" fill="#fff" stroke="#6B8F5C" stroke-width="1.4" />`;
+    const label = w.length > 13 ? w.slice(0, 12) + '…' : w;
+    childrenSvg += `<text x="${cx}" y="${y + boxH / 2 + 4}" text-anchor="middle" font-size="11" fill="#4A3423">${label}</text>`;
+  });
+
+  return `
+    <svg viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:520px;display:block;margin:0 auto;">
+      <rect x="${rootX - rootBoxW / 2}" y="${rootY - rootBoxH / 2}" width="${rootBoxW}" height="${rootBoxH}" rx="10" fill="#6B8F5C" />
+      <text x="${rootX}" y="${rootY - 3}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${rootLabel}</text>
+      ${meaningShort ? `<text x="${rootX}" y="${rootY + 15}" text-anchor="middle" font-size="10.5" fill="#EAF2E2">${meaningShort}</text>` : ''}
+      ${childrenSvg}
+    </svg>
+  `;
+}
+
+function extractKorean(meaningStr) {
+  if (!meaningStr) return null;
+  const m = meaningStr.match(/\(([^)]*[가-힣][^)]*)\)/);
+  if (m) return m[1];
+  return /[가-힣]/.test(meaningStr) ? meaningStr : null;
+}
+
+async function buildPrintExport(filterFn, forceLang, includeExamples) {
+  const container = document.getElementById('progress-print-export');
+  const msgEl = document.getElementById('printProgressMsg');
+  const printNowBtn = document.getElementById('btnActuallyPrint');
+  const tgtLang = forceLang || document.getElementById('printTgtLang').value;
+  container.innerHTML = '';
+  container.classList.add('preview'); // 생성되는 즉시 화면에 실시간으로 보여줌 (번역 잘 들어오는지 바로 확인 가능)
+  printNowBtn.style.display = 'none';
+  const statusLabel = { done: WordrootI18N.t('filterDone'), progress: WordrootI18N.t('filterProgress'), none: WordrootI18N.t('filterNone') };
+
+  const targetRoots = ALL_ROOT_IDS.filter(filterFn);
+  let doneCount = 0;
+  for (const rid of targetRoots) {
+    msgEl.textContent = `PDF 내용 생성 중... (${++doneCount}/${targetRoots.length}) ${ROOTS[rid].element}`;
+    const r = ROOTS[rid];
+    const status = getStatus(rid);
+
+    let rootMeaningTgt = '';
+    if (tgtLang === 'ko') {
+      rootMeaningTgt = extractKorean(r.meaning) || await WordrootTranslate.translate(r.meaning, 'ko', 'en');
+    } else if (tgtLang !== 'en') {
+      rootMeaningTgt = await WordrootTranslate.translate(r.meaning, tgtLang, 'en');
+    }
+
+    const wordObjs = (r.word_keys || []).map(wk => WORDS[wk]).filter(Boolean);
+    const treeSvg = buildEtymologyTreeSVG(r.element, r.meaning, wordObjs.map(w => w.word));
+
+    let gridRows = '';
+    let examplesHtml = '';
+    for (const w of wordObjs) {
+      const enDef = w.word_meaning_en || '';
+      let tgtMeaning = '';
+      if (tgtLang === 'ko') {
+        tgtMeaning = w.word_meaning_kr || w.korean_meaning || '';
+      } else if (tgtLang !== 'en') {
+        tgtMeaning = await WordrootTranslate.translate(enDef, tgtLang, 'en');
+      }
+      gridRows += `
+        <tr>
+          <td>${r.element}</td>
+          <td>${r.meaning}${rootMeaningTgt ? ' (' + rootMeaningTgt + ')' : ''}</td>
+          <td><b>${w.word}</b></td>
+          <td>${enDef}</td>
+          <td>${tgtMeaning}</td>
+        </tr>
+      `;
+
+      if (includeExamples) {
+        let exLines = '';
+        for (let n = 1; n <= 4; n++) {
+          const en = w['en_ex' + n];
+          if (!en) continue;
+          let tr = '';
+          if (tgtLang === 'ko') tr = w['kr_ex' + n] || '';
+          else if (tgtLang !== 'en') tr = await WordrootTranslate.translate(en, tgtLang, 'en');
+          exLines += `<div class="export-ex-en">${en}</div>` + (tr ? `<div class="export-ex-tr">${tr}</div>` : '');
+        }
+        if (exLines) {
+          examplesHtml += `<div class="export-word"><div class="export-word-line"><b>${w.word}</b> 예문</div>${exLines}</div>`;
+        }
+      }
+    }
+    const gridHtml = wordObjs.length ? `
+      <table class="export-grid">
+        <thead><tr><th>Root</th><th>Root Meaning</th><th>Word</th><th>English Definition</th><th>Meaning</th></tr></thead>
+        <tbody>${gridRows}</tbody>
+      </table>
+    ` : '';
+
+    const row = document.createElement('div');
+    row.className = 'export-row';
+    row.innerHTML = `
+      <div class="export-name">${r.element} | ${r.meaning}${rootMeaningTgt ? ' | ' + rootMeaningTgt : ''}</div>
+      <div class="export-status">${statusLabel[status]}</div>
+      <div class="export-tree">${treeSvg}</div>
+      ${gridHtml}
+      ${examplesHtml ? `<div class="label" style="margin-top:8px;">예문</div>${examplesHtml}` : ''}
+    `;
+    container.appendChild(row);
+  }
+  msgEl.textContent = `완료 (${targetRoots.length}개 어근). 아래 내용을 확인한 뒤 인쇄 버튼을 눌러주세요.`;
+  printNowBtn.style.display = 'inline-block';
+}
+
+document.getElementById('btn-print-all').addEventListener('click', async () => {
+  const lang = document.getElementById('printTgtLang').value;
+  const langWarn = lang !== 'en' ? '\n번역 언어가 선택돼 있어서 더 오래 걸릴 수 있어요(예문은 빠졌지만 단어뜻 번역은 여전히 필요해서요).' : '';
+  if (!confirm('전체 655개 어근의 상세 정보를 생성합니다.' + langWarn + ' 계속할까요?')) return;
+  await buildPrintExport(() => true);
+});
+document.getElementById('btn-print-done').addEventListener('click', async () => {
+  await buildPrintExport(rid => getStatus(rid) === 'done', null, true); // 언어선택 반영 + 예문까지 포함
+});
+document.getElementById('btn-print-none').addEventListener('click', async () => {
+  const lang = document.getElementById('printTgtLang').value;
+  const langWarn = lang !== 'en' ? '\n번역 언어가 선택돼 있어서 더 오래 걸릴 수 있어요.' : '';
+  if (!confirm('미학습 어근이 많으면 생성 시간이 오래 걸릴 수 있어요.' + langWarn + ' 계속할까요?')) return;
+  await buildPrintExport(rid => getStatus(rid) === 'none');
+});
+document.getElementById('btnActuallyPrint').addEventListener('click', () => {
+  window.print();
+});
+
+WordrootI18N.applyUILang(WordrootI18N.getUILang());
+document.getElementById('uiLangSelect').value = WordrootI18N.getUILang();
+document.getElementById('uiLangSelect').addEventListener('change', (e) => {
+  WordrootI18N.applyUILang(e.target.value);
+  renderProgressPage();
+});
+
+renderProgressPage();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js").catch(() => {});
+}
+</script>
+</body>
+</html>

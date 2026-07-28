@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<link rel="stylesheet" href="quiz/puzzle.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Roots Made Easy - Lingo Power (어근 상세)</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6B8F5C">
+<style>
+  :root {
+    --bg-sky: #D9B87A;
+    --trunk: #4A3423;
+    --leaf-light: #A8C39A;
+    --bud-accent: #E8A33D;
+    --ripe: #C98A3E;
+    --ripe-light: #E4C892;
+    --card-bg: #FBF3E1;
+    --card-border: #C9A66B;
+    --text-main: #4A3423;
+    --text-sub: #8A7358;
+    --accent: #6B8F5C;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; color: var(--text-main); }
+  .layout { display: flex; width: 100vw; height: 100vh; overflow: hidden; }
+
+  .left-pane { position: relative; flex: 1 1 50%; background: var(--bg-sky); overflow: hidden; }
+  .tree-img { position: absolute; top: 54%; left: 50%; transform: translate(-50%, -50%); height: 92vh; width: auto; max-width: none; user-select: none; pointer-events: none; opacity: 0.96; }
+  .tree-frame { position: absolute; top: 54%; left: 50%; transform: translate(-50%, -50%); height: 92vh; aspect-ratio: 1 / 1; }
+
+  .top-bar { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; gap: 6px; padding: 16px; z-index: 30; row-gap: 8px; }
+  .root-badge { display: flex; align-items: center; gap: 12px; background: rgba(251,243,225,0.92); border: 1px solid var(--card-border); border-radius: 14px; padding: 10px 16px; max-width: 320px; margin-left: auto; }
+  .root-badge .icon-wrap { width: 44px; height: 44px; border-radius: 10px; background: var(--leaf-light); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .root-badge .icon-wrap img { width: 26px; height: 26px; }
+  .root-badge .txt strong { font-size: 18px; display: block; }
+  .root-badge .txt span { font-size: 12px; color: var(--accent); font-weight: 600; }
+
+  .back-btn, .complete-btn {
+    border: none; border-radius: 8px; padding: 9px 16px; font-size: 13px; cursor: pointer; font-family: inherit; font-weight: 600;
+  }
+  .back-btn { background: rgba(251,243,225,0.92); color: var(--text-main); border: 1px solid var(--card-border); }
+  .complete-btn { background: var(--accent); color: #FBF3E1; position: absolute; right: 6%; bottom: 6%; z-index: 25; box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
+  .complete-btn:hover, .back-btn:hover { filter: brightness(1.06); }
+  .lang-select { background: rgba(251,243,225,0.92); color: var(--text-main); border: 1px solid var(--card-border); border-radius: 10px; padding: 9px 10px; font-size: 13px; font-weight: 600; cursor: pointer; margin-left: 8px; font-family: inherit; }
+  .settings-modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .settings-modal-backdrop.show { display: flex; }
+  .settings-modal { background: var(--card-bg, #FBF3E1); border-radius: 14px; padding: 20px 24px; width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+  .settings-modal-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; margin-bottom: 16px; }
+  .settings-modal-close { background: none; border: none; font-size: 16px; cursor: pointer; color: var(--text-sub); }
+  .settings-modal-body { display: flex; flex-direction: column; gap: 6px; }
+  .settings-modal-label { font-size: 12px; color: var(--text-sub); margin-top: 8px; }
+  .settings-modal-body .lang-select { margin-left: 0; width: 100%; }
+  .lang-select:hover { filter: brightness(1.06); }
+  .tts-btn { background: none; border: none; cursor: pointer; font-size: 13px; padding: 0 4px; opacity: 0.75; vertical-align: middle; }
+  .tts-btn:hover { opacity: 1; }
+  .rs-loading { opacity: 0.6; font-style: italic; }
+  .search-input {
+    padding: 8px 12px; border: 1px solid var(--card-border); border-radius: 8px;
+    font-size: 13px; font-family: inherit; background: rgba(251,243,225,0.92); color: var(--text-main);
+    width: 180px;
+  }
+  .search-input:focus { outline: 2px solid var(--accent); width: 220px; }
+  .search-wrap { position: relative; }
+  .search-suggest {
+    position: absolute; top: 100%; left: 0; min-width: 260px; margin-top: 4px;
+    background: #fff; border: 1px solid var(--card-border); border-radius: 8px;
+    max-height: 320px; overflow-y: auto; z-index: 60;
+    box-shadow: 0 6px 16px rgba(74,52,35,0.25); display: none;
+  }
+  .search-suggest.show { display: block; }
+  .search-suggest .group-label { font-size: 10px; color: var(--text-sub); padding: 6px 10px 2px; text-transform: uppercase; letter-spacing: .05em; }
+  .search-suggest .item { padding: 7px 10px; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; gap: 6px; }
+  .match-hl { color: var(--accent); font-weight: 800; background: rgba(107,143,92,0.18); border-radius: 3px; padding: 0 1px; }
+  .search-suggest .item:hover { background: var(--leaf-light); }
+  .search-suggest .item .meaning { color: var(--text-sub); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+  .search-suggest .empty { padding: 10px; font-size: 12px; color: var(--text-sub); text-align: center; }
+
+  .progress-note { position: absolute; bottom: 16px; left: 20px; font-size: 12px; color: var(--text-sub); background: rgba(251,243,225,0.85); padding: 5px 10px; border-radius: 8px; z-index: 30; }
+
+  .word-slot {
+    position: absolute; width: 30px; height: 30px; margin-left: -15px; margin-top: -15px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%; z-index: 20;
+    border: 2px solid var(--bud-accent);
+    background: radial-gradient(circle at 35% 30%, #FFF6DF, var(--bud-accent) 85%);
+    box-shadow: 0 3px 8px rgba(74,52,35,0.3);
+    animation: pulse 2.2s ease-in-out infinite;
+    transition: transform .2s;
+  }
+  .word-slot:hover { transform: scale(1.25); animation-play-state: paused; z-index: 25; }
+  .word-slot.picked { border-color: var(--ripe); background: radial-gradient(circle at 35% 30%, var(--ripe-light), var(--ripe) 80%); animation: none; opacity: 0.9; }
+  .word-slot.selected { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 3px 8px rgba(74,52,35,0.3), 0 0 0 0 rgba(232,163,61,0.5);} 50% { box-shadow: 0 3px 8px rgba(74,52,35,0.3), 0 0 0 6px rgba(232,163,61,0);} }
+  .word-slot .label { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font-size: 9px; color: var(--text-main); background: rgba(251,243,225,0.85); padding: 1px 4px; border-radius: 4px; white-space: nowrap; margin-top: 2px; pointer-events: none; }
+
+  .right-pane { flex: 1 1 50%; background: var(--card-bg); border-left: 1px solid var(--card-border); padding: 32px 28px; overflow-y: auto; }
+  .right-pane .placeholder { color: var(--text-sub); font-size: 14px; margin-top: 60px; text-align: center; }
+  .match-quiz { margin-top: 24px; }
+  .match-quiz .mq-title { font-size: 14px; color: var(--text-sub); text-align: center; margin-bottom: 14px; }
+  .mq-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 8px; }
+  .mq-title-row .mq-title { margin-bottom: 0; flex: 1; text-align: center; }
+  .mq-back { background: none; border: 1px solid var(--card-border); border-radius: 6px; padding: 4px 8px; font-size: 11px; color: var(--text-sub); cursor: pointer; }
+  .mq-timer { font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .mq-level-picker { display: flex; gap: 10px; justify-content: center; }
+  .mq-level-btn {
+    flex: 1; max-width: 110px; background: #fff; border: 1.5px solid var(--card-border); border-radius: 10px;
+    padding: 14px 8px; cursor: pointer; text-align: center; transition: transform .15s;
+  }
+  .mq-level-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .mq-level-name { font-weight: 700; color: var(--text-main); font-size: 14px; }
+  .mq-level-sub { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+  .mq-level-best { font-size: 11px; color: var(--accent); margin-top: 6px; }
+  .match-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .match-card {
+    aspect-ratio: 1.3; border-radius: 10px; cursor: pointer; position: relative;
+    perspective: 600px; user-select: none;
+  }
+  .match-card-inner {
+    width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+    transition: transform 0.4s; border-radius: 10px;
+  }
+  .match-card.flipped .match-card-inner, .match-card.matched .match-card-inner { transform: rotateY(180deg); }
+  .match-card-face {
+    position: absolute; inset: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    backface-visibility: hidden; padding: 6px; text-align: center; font-size: 12px; line-height: 1.3;
+  }
+  .match-card-back { background: linear-gradient(135deg, #C9A66B, #B08968); color: #FBF3E1; font-size: 20px; }
+  .match-card-front { background: #fff; border: 1.5px solid var(--card-border); transform: rotateY(180deg); color: var(--text-main); font-weight: 600; }
+  .match-card-front.word { color: var(--accent); }
+  .match-card.matched .match-card-front { background: var(--pair-color, var(--leaf-light)); border-color: var(--pair-color, var(--accent)); color: #fff; opacity: 0.95; }
+  .match-card.matched { cursor: default; }
+  .match-solved { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .solved-pair {
+    display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 8px;
+    background: color-mix(in srgb, var(--pair-color) 18%, white); border: 1px solid var(--pair-color);
+    font-size: 13px; animation: solvedIn 0.35s ease;
+  }
+  .solved-pair .sp-word { font-weight: 700; color: var(--pair-color); }
+  .solved-pair .sp-arrow { color: var(--text-sub); font-size: 11px; }
+  .solved-pair .sp-meaning { color: var(--text-main); }
+  @keyframes solvedIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  .mq-win { text-align: center; margin-top: 14px; color: var(--accent); font-weight: 700; font-size: 14px; display: none; }
+  .mq-win.show { display: block; }
+  .mq-retry { display: block; margin: 10px auto 0; background: var(--accent); color: #FBF3E1; border: none; border-radius: 8px; padding: 6px 14px; font-size: 12px; cursor: pointer; }
+  .mq-btns { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+  .mq-btns .mq-retry, .mq-btns .mq-hint { margin: 0; }
+  .mq-hint { background: #B08968; color: #FBF3E1; border: none; border-radius: 8px; padding: 6px 14px; font-size: 12px; cursor: pointer; }
+  .mq-hint:disabled { opacity: 0.55; cursor: default; }
+  .quiz-menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 4px; }
+  .etymology-tree-box { background: #fff; border: 1px solid var(--card-border); border-radius: 10px; padding: 10px; overflow-x: auto; }
+  .etymology-tree-box .etym-node:hover rect { fill: var(--leaf-light, #E8EFD8); stroke-width: 2; }
+  .quiz-menu-card {
+    background: #fff; border: 1.5px solid var(--card-border); border-radius: 12px;
+    padding: 16px 8px; cursor: pointer; text-align: center; font-family: inherit;
+    font-size: 12.5px; color: var(--text-main); line-height: 1.7; transition: transform .15s;
+  }
+  .quiz-menu-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .quiz-menu-card .qm-icon { font-size: 22px; display: block; }
+  .quiz-menu-card.qm-soon { opacity: 0.5; cursor: default; }
+  .quiz-menu-card.qm-soon:hover { transform: none; border-color: var(--card-border); }
+  .quiz-back-row { margin-bottom: 14px; }
+  .quiz-back-row button { background: none; border: 1px solid var(--card-border); border-radius: 6px; padding: 5px 10px; font-size: 11px; color: var(--text-sub); cursor: pointer; }
+  .word-acc-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .word-acc-item { border: 1px solid var(--card-border); border-radius: 8px; overflow: hidden; background: #fff; }
+  .word-acc-header { padding: 10px 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
+  .word-acc-header:hover { background: var(--leaf-light); }
+  .word-acc-header .wa-root { color: var(--accent); font-weight: 700; }
+  .word-acc-header .wa-word { font-weight: 700; color: var(--text-main); }
+  .word-acc-header .wa-def { color: var(--text-sub); flex: 1; }
+  .word-acc-header .wa-toggle { font-weight: 700; color: var(--text-sub); }
+  .word-acc-body { padding: 0 14px 12px; font-size: 12px; color: var(--text-sub); display: none; }
+  .word-acc-body.open { display: block; }
+  .word-acc-body .wa-ex { margin-top: 6px; line-height: 1.5; }
+  .word-acc-body .wa-ex .en { color: var(--text-main); }
+  /* 퍼즐 모듈(puzzle.css) 보정: 좁은 35% 힌트 컬럼에서 버튼이 눌리지 않던 문제 방지 */
+  .cw-controls { flex-wrap: wrap; }
+  .cw-btn, .toggle, .wf-item, .fb-choice-btn, .mq-level-btn { touch-action: manipulation; }
+  .cw-btn { min-width: 90px; position: relative; z-index: 2; }
+  .puzzle-clue-col { overflow: visible; }
+  /* 빈칸채우기/어원객관식: 기본은 흰색, 정답만 초록 (기존엔 기본값부터 초록이라 구분이 안 됐음) */
+  .fb-choice-btn { background: #fff; }
+  .fb-choice-btn.is-correct { background: rgba(122,155,122,.18); }
+  /* .toggle/.knob(정답보기 스위치)가 원래 app.css에만 정의돼있어서 puzzle.css만 가져오니 크기 0으로 안 보이던 버그.
+     TOPIK은 어두운 배경 기준(반투명 흰색)이라, wordroot의 밝은 배경에 맞게 색만 조정해서 이식. */
+  .toggle {
+    width: 38px; height: 22px; border-radius: 12px; background: #D8CBA8;
+    position: relative; cursor: pointer; flex-shrink: 0; transition: .2s; display: inline-block;
+  }
+  .toggle.on { background: var(--accent, #6B8F5C); }
+  .toggle .knob {
+    width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    position: absolute; top: 3px; left: 3px; transition: .2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  }
+  .toggle.on .knob { left: 19px; }
+  .puzzle-layout { display: flex; gap: 18px; align-items: flex-start; }
+  .puzzle-grid-col { flex: 0 0 65%; max-width: 65%; min-width: 0; }
+  .puzzle-clue-col { flex: 1 1 35%; min-width: 0; }
+  @media (max-width: 720px) {
+    .puzzle-layout { flex-direction: column; }
+    .puzzle-grid-col, .puzzle-clue-col { flex: 1 1 100%; max-width: 100%; }
+  }
+  .print-btn { background: #B08968; color: #fff; border: none; border-radius: 6px; padding: 5px 10px; font-size: 11px; cursor: pointer; margin-left: 6px; }
+  @media print {
+    .left-pane, .no-print { display: none !important; }
+    .quiz-back-row, .mq-btns, .search-suggest { display: none !important; }
+    .right-pane { flex: 1 1 100% !important; max-width: 100% !important; overflow: visible !important; }
+    body, html, .layout { height: auto !important; overflow: visible !important; }
+    .puzzle-grid-col { max-width: 100% !important; }
+  }
+
+  /* ---------- 반응형 (모바일) - 나무 전체화면 ↔ 열매탭하면 콘텐츠 전체화면 전환 ---------- */
+  #btnBackToTreeMobile { display: none; }
+
+  @media screen and (max-width: 768px) {
+    body { overflow: hidden; }
+    .layout { flex-direction: column; height: 100vh; overflow: hidden; }
+
+    .left-pane { position: relative; width: 100%; height: 100vh; flex: none; }
+    .top-bar { flex-wrap: wrap; }
+
+    .right-pane {
+      position: fixed; inset: 0; width: 100%; height: 100vh;
+      transform: translateX(100%); transition: transform .28s ease; z-index: 75;
+      padding: 60px 16px 24px; overflow-y: auto;
+    }
+    .right-pane.mobile-active { transform: translateX(0); }
+
+    #btnBackToTreeMobile {
+      display: block; position: fixed; top: 10px; right: 14px; z-index: 80;
+      background: var(--accent); color: #fff; border: none; border-radius: 20px;
+      padding: 8px 16px; font-size: 13px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    }
+
+    /* 십자말풀이/단어찾기/어근찾기 - 좌우 페이지를 세로로 쌓음 */
+    .puzzle-page-left, .puzzle-page-right { flex: 1 1 100% !important; max-width: 100% !important; }
+    #puzzle-book.active { flex-direction: column; }
+
+    .quiz-menu-grid { grid-template-columns: 1fr; }
+  }
+  .word-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .word-head h2 { font-size: 30px; margin: 0; letter-spacing: -0.02em; }
+  .word-meaning { font-size: 16px; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+  .word-meaning-tgt { font-size: 14px; color: #B08968; font-weight: 600; margin-bottom: 18px; }
+  .analysis-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px; }
+  .analysis-chips .chip { background: var(--leaf-light); color: var(--text-main); border-radius: 16px; padding: 5px 12px; font-size: 12px; font-weight: 600; }
+  .analysis-chips a.chip { text-decoration: none; cursor: pointer; box-shadow: 0 0 0 1.5px rgba(74,52,35,0.25) inset; }
+  .analysis-chips a.chip:hover { filter: brightness(1.08); box-shadow: 0 0 0 1.5px rgba(74,52,35,0.45) inset; }
+  .analysis-chips a.chip::after { content: ' →'; opacity: 0.6; font-weight: 400; }
+  .word-head h2 .seg { border-radius: 4px; padding: 0 1px; }
+  .word-head h2 a.seg { text-decoration: none; box-shadow: 0 2px 0 0 currentColor; opacity: 0.92; }
+  .word-head h2 a.seg:hover { opacity: 1; filter: brightness(1.1); }
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-sub); margin-bottom: 8px; }
+  .morph-box { font-size: 13px; line-height: 1.6; color: var(--text-main); background: rgba(122,155,118,0.1); border-radius: 10px; padding: 12px 14px; margin-bottom: 22px; }
+  .example { background: #fff; border: 1px solid var(--card-border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+  .ex-highlight { color: var(--accent); font-weight: 800; background: rgba(107,143,92,0.16); border-radius: 3px; padding: 0 2px; }
+  .example .en { font-size: 14px; margin-bottom: 6px; }
+  .example .kr { font-size: 13px; color: var(--text-sub); }
+  .no-example { font-size: 13px; color: var(--text-sub); font-style: italic; margin-bottom: 18px; }
+  .root-story { margin-top: 26px; padding-top: 20px; border-top: 1px dashed var(--card-border); font-size: 12.5px; line-height: 1.6; color: var(--text-sub); }
+  .rs-block + .rs-block { margin-top: 12px; padding-top: 12px; border-top: 1px dotted var(--card-border); }
+  .rs-en b { color: var(--accent); }
+  .rs-other b { color: #B08968; }
+</style>
+</head>
+<body>
+
+<button id="btnBackToTreeMobile" data-i18n-key="backToTreeMobile">🌳 나무 보기</button>
+
+<div class="layout">
+  <div class="left-pane" id="leftPane">
+    <img class="tree-img" src="images/wordroot.png" alt="어근의 나무">
+    <div class="tree-frame" id="treeFrame"></div>
+    <div class="top-bar">
+      <button class="back-btn" id="backBtn">← 전체 나무로</button>
+      <button class="back-btn" id="settingsGearBtn" title="언어 설정">⚙️</button>
+      <span class="search-wrap">
+        <input id="searchBox" class="search-input" type="text" placeholder="🔍 어근 또는 단어 검색" autocomplete="off">
+        <div id="searchSuggest" class="search-suggest"></div>
+      </span>
+      <button class="back-btn" id="goQuizBtn" data-i18n-key="goQuiz">🧩 문제풀기</button>
+      <button class="back-btn" onclick="location.href='progress.html'" data-i18n-key="goProgress">📊 진행상황</button>
+      <div class="root-badge">
+        <div class="icon-wrap"><img id="rootIcon" src="" alt=""></div>
+        <div class="txt"><strong id="rootElement"></strong><span id="rootMeaning"></span></div>
+      </div>
+    </div>
+    <button class="complete-btn" id="completeBtn">학습완료 ✓</button>
+    <div class="progress-note" id="progressNote"></div>
+  </div>
+
+  <div class="settings-modal-backdrop" id="settingsModalBackdrop">
+    <div class="settings-modal">
+      <div class="settings-modal-header">
+        <span>⚙️ 언어 설정</span>
+        <button id="settingsModalClose" class="settings-modal-close">✕</button>
+      </div>
+      <div class="settings-modal-body">
+        <label class="settings-modal-label">화면 언어 (UI)</label>
+        <select class="lang-select" id="uiLangSelect" title="화면 언어(UI)">
+          <option value="ko">🇰🇷 UI 한국어</option>
+          <option value="en">🇺🇸 UI English</option>
+        </select>
+        <label class="settings-modal-label">번역/학습 언어 (tgt-lang)</label>
+        <select class="lang-select" id="tgtLangSelect" title="번역/학습 언어(tgt-lang)">
+          <option value="ko">🇰🇷 한국어</option>
+          <option value="en">🇺🇸 English</option>
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="it">🇮🇹 Italiano</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="pt">🇵🇹 Português</option>
+          <option value="nl">🇳🇱 Nederlands</option>
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="mn">🇲🇳 Монгол</option>
+          <option value="vi">🇻🇳 Tiếng Việt</option>
+          <option value="th">🇹🇭 ไทย</option>
+          <option value="id">🇮🇩 Bahasa Indonesia</option>
+          <option value="tl">🇵🇭 Filipino</option>
+          <option value="ar">🇸🇦 العربية</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="right-pane" id="rightPane">
+    <div class="placeholder">👈 왼쪽 나무에서 단어를 눌러보세요</div>
+  </div>
+</div>
+
+<script src="data/detail_data.js"></script>
+<script src="data/search_index.js"></script>
+<script src="data/tts.js"></script>
+<script src="quiz/tts-shim.js"></script>
+<script src="quiz/crossword-engine.js"></script>
+<script src="quiz/crossword-render.js"></script>
+<script src="quiz/wordfinder-engine.js"></script>
+<script src="quiz/wordfinder-render.js"></script>
+<script src="data/translate.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const rootId = params.get('root');
+const ROOT_INFO = ROOTS[rootId];
+const DATA = ROOT_INFO ? { ...ROOT_INFO, words: ROOT_INFO.word_keys.map(k => WORDS[k]).filter(Boolean) } : null;
+
+// Progress 페이지용 방문 기록 (날짜별 로그 + 전체 방문 Set)
+if (DATA) {
+  try {
+    const STUDY_LOG_KEY = 'wordroot_study_log';
+    const VISITED_KEY = 'wordroot_visited_roots';
+    const todayKey = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    };
+    const log = JSON.parse(localStorage.getItem(STUDY_LOG_KEY) || '{}');
+    const key = todayKey();
+    if (!log[key]) log[key] = [];
+    if (!log[key].includes(rootId)) log[key].push(rootId);
+    localStorage.setItem(STUDY_LOG_KEY, JSON.stringify(log));
+
+    const visited = JSON.parse(localStorage.getItem(VISITED_KEY) || '[]');
+    if (!visited.includes(rootId)) {
+      visited.push(rootId);
+      localStorage.setItem(VISITED_KEY, JSON.stringify(visited));
+    }
+  } catch (e) { /* localStorage 접근 실패해도 앱은 계속 동작하도록 무시 */ }
+}
+
+
+if (!DATA) {
+  document.querySelector('.left-pane').innerHTML = '<div style="padding:40px;color:#4A3423;">root를 찾을 수 없습니다: ' + (rootId || '(없음)') + '</div>';
+} else {
+  const frame = document.getElementById('treeFrame');
+  const rightPane = document.getElementById('rightPane');
+  const VISITED_WORDS_KEY = 'wordroot_visited_words';
+  function loadVisitedWordsForRoot() {
+    try {
+      const all = JSON.parse(localStorage.getItem(VISITED_WORDS_KEY) || '{}');
+      return new Set(all[rootId] || []);
+    } catch (e) { return new Set(); }
+  }
+  function saveVisitedWord(wordKey) {
+    try {
+      const all = JSON.parse(localStorage.getItem(VISITED_WORDS_KEY) || '{}');
+      const list = new Set(all[rootId] || []);
+      list.add(wordKey);
+      all[rootId] = [...list];
+      localStorage.setItem(VISITED_WORDS_KEY, JSON.stringify(all));
+    } catch (e) { /* 저장 실패해도 앱은 계속 동작 */ }
+  }
+  const persistedVisited = loadVisitedWordsForRoot();
+  const picked = new Set(
+    DATA.words.map((w, i) => (w.word && persistedVisited.has(w.word.toLowerCase())) ? i : -1).filter(i => i !== -1)
+  );
+
+  document.getElementById('rootIcon').src = 'icons/' + DATA.icon_file;
+  document.getElementById('rootElement').textContent = DATA.element;
+  document.getElementById('rootMeaning').textContent = DATA.meaning;
+  // progressNote 초기값은 이후 applyUiLang()에서 t()로 설정함 (여기선 아직 UI_STRINGS 초기화 전이라 t() 호출 불가)
+
+  // 슬롯 좌표는 미리 뽑아둔 잎 위치 재사용 (단어 수만큼만)
+  const SLOTS = [{"x": 0.582, "y": 0.1555}, {"x": 0.5552, "y": 0.1946}, {"x": 0.6856, "y": 0.2177}, {"x": 0.52, "y": 0.2229}, {"x": 0.2029, "y": 0.2762}, {"x": 0.7967, "y": 0.2773}, {"x": 0.7664, "y": 0.2956}, {"x": 0.4839, "y": 0.2957}, {"x": 0.2409, "y": 0.301}, {"x": 0.7101, "y": 0.3046}, {"x": 0.725, "y": 0.3062}, {"x": 0.2714, "y": 0.308}, {"x": 0.7233, "y": 0.3094}, {"x": 0.279, "y": 0.3109}, {"x": 0.4802, "y": 0.3116}, {"x": 0.4765, "y": 0.3157}, {"x": 0.3333, "y": 0.3296}, {"x": 0.3441, "y": 0.332}, {"x": 0.3339, "y": 0.3344}, {"x": 0.6539, "y": 0.335}, {"x": 0.6489, "y": 0.3383}, {"x": 0.4735, "y": 0.3422}, {"x": 0.654, "y": 0.3537}, {"x": 0.6473, "y": 0.3567}, {"x": 0.3523, "y": 0.3588}, {"x": 0.8588, "y": 0.3695}, {"x": 0.1335, "y": 0.3698}, {"x": 0.2931, "y": 0.3701}, {"x": 0.7079, "y": 0.3713}, {"x": 0.1454, "y": 0.3725}, {"x": 0.4368, "y": 0.3731}, {"x": 0.8559, "y": 0.3753}, {"x": 0.8615, "y": 0.3761}, {"x": 0.7014, "y": 0.3764}, {"x": 0.3, "y": 0.3784}, {"x": 0.8456, "y": 0.3826}, {"x": 0.4557, "y": 0.386}, {"x": 0.1824, "y": 0.3876}, {"x": 0.1784, "y": 0.3885}, {"x": 0.1282, "y": 0.3889}, {"x": 0.1409, "y": 0.3911}, {"x": 0.8667, "y": 0.3917}, {"x": 0.1803, "y": 0.3926}, {"x": 0.1893, "y": 0.3957}, {"x": 0.8894, "y": 0.4761}, {"x": 0.6107, "y": 0.4762}, {"x": 0.4029, "y": 0.4774}, {"x": 0.389, "y": 0.4782}, {"x": 0.6015, "y": 0.4799}, {"x": 0.6051, "y": 0.4808}, {"x": 0.3901, "y": 0.4825}, {"x": 0.7445, "y": 0.4896}, {"x": 0.7599, "y": 0.4931}, {"x": 0.2638, "y": 0.4945}, {"x": 0.7393, "y": 0.4954}, {"x": 0.2482, "y": 0.4958}, {"x": 0.1169, "y": 0.4977}, {"x": 0.7608, "y": 0.4986}, {"x": 0.1096, "y": 0.4996}, {"x": 0.7541, "y": 0.4999}, {"x": 0.8846, "y": 0.5017}, {"x": 0.6415, "y": 0.5028}, {"x": 0.3871, "y": 0.5052}, {"x": 0.6354, "y": 0.5062}, {"x": 0.394, "y": 0.5098}, {"x": 0.6334, "y": 0.5113}, {"x": 0.3914, "y": 0.5148}, {"x": 0.6258, "y": 0.5172}, {"x": 0.3978, "y": 0.5175}, {"x": 0.4024, "y": 0.523}, {"x": 0.1822, "y": 0.5685}, {"x": 0.8405, "y": 0.5744}, {"x": 0.8473, "y": 0.5761}, {"x": 0.1826, "y": 0.5807}, {"x": 0.1768, "y": 0.5815}, {"x": 0.6926, "y": 0.6138}, {"x": 0.7004, "y": 0.6176}, {"x": 0.7008, "y": 0.623}, {"x": 0.7026, "y": 0.6235}, {"x": 0.7438, "y": 0.6275}, {"x": 0.7437, "y": 0.6324}, {"x": 0.2526, "y": 0.6345}, {"x": 0.7238, "y": 0.635}, {"x": 0.7483, "y": 0.6383}, {"x": 0.2532, "y": 0.6427}, {"x": 0.7534, "y": 0.6468}, {"x": 0.2482, "y": 0.6486}];
+
+  function renderSlots() {
+    frame.innerHTML = '';
+    DATA.words.forEach((w, i) => {
+      const s = SLOTS[i % SLOTS.length];
+      const btn = document.createElement('button');
+      btn.className = 'word-slot' + (picked.has(i) ? ' picked' : '');
+      btn.style.left = (s.x * 100) + '%';
+      btn.style.top = (s.y * 100) + '%';
+      btn.dataset.idx = i;
+      btn.addEventListener('click', () => selectWord(w, i, btn));
+      if (picked.has(i)) {
+        const label = document.createElement('span');
+        label.className = 'label';
+        label.textContent = w.word;
+        btn.appendChild(label);
+      }
+      frame.appendChild(btn);
+    });
+  }
+
+  let uiLang = localStorage.getItem('wordroot_ui_lang') || 'ko';
+  let tgtLang = localStorage.getItem('wordroot_tgtlang') || uiLang;
+  let lastSelected = null; // { w, idx, btn } 재렌더링용
+
+  const UI_STRINGS = {
+    ko: {
+      back: '← 전체 나무로', complete: '학습완료 ✓', searchPh: '🔍 어근 또는 단어 검색',
+      progressNote: (total, n) => `${total}개 파생 단어 중 ${n}개 열람`,
+      analysisLabel: '형태소 분석 (클릭하면 해당 어근으로 이동)', morphLabel: '어원 풀이', exLabel: '예문',
+      noExample: '(이 단어는 아직 예문 데이터가 준비되지 않았습니다)', rootStory: '어근 이야기',
+      pickTitle: '어근 단어 짝맞추기 — 난이도를 골라주세요', quizTitle: '짝맞추기',
+      lvBeginner: '초급', lvInter: '중급', lvAdvanced: '고급', pairsSuffix: '쌍',
+      backLevels: '‹ 난이도', retry: '다시 섞기', hint: (s) => `💡 힌트 (${s}초 보기)`,
+      winMsg: (s) => `🎉 전부 맞췄어요! ⏱ ${s}초`, newRecord: '🏆 신기록!', prevRecord: (s) => `(최고기록 ${s}초)`,
+      goQuiz: '🧩 문제풀기', goProgress: '📊 진행상황',
+      quizMenuTitle: '학습 퀴즈 — 유형을 골라보세요',
+      qtMatch: '짝맞추기', qtWordcross: '십자말풀이', qtWordfinder: '단어찾기', qtRootfinder: '어근찾기',
+      qtFillblank: '빈칸채우기', qtEtymc: '어원 객관식', qtComprehensive: '종합문제',
+      qtNoWords: '이 어근은 단어 수가 적어 퀴즈를 만들기 어려워요.', qtNoData: '이 어근은 종합문제를 만들 데이터가 부족해요.',
+      etymologyTree: '어원계통도',
+      backToQuizMenu: '‹ 퀴즈 메뉴', regenBtn: '🔄 새 문제 생성',
+      printProblemBtn: '📄 문제지 인쇄/PDF', printAnswerBtn: '📄 답+해설 인쇄/PDF',
+      printAllProblemBtn: '📄 전체 문제지 인쇄/PDF', printAllAnswerBtn: '📄 전체 답+해설 인쇄/PDF',
+      wordcrossTitle: '십자말풀이', wordfinderTitle: '단어찾기', rootfinderTitle: '어근찾기 (이 어근 + 관련 어근 10개)',
+      fillblankTitle: '빈칸채우기', questionLabel: (n, total) => `질문 ${n} / ${total}`,
+      prevBtn: '‹ 이전', nextBtn: '다음 ›', notEnoughExamples: '예문 있는 단어가 부족해요.',
+      etymcTitle: '어원 객관식', questionLabelShort: (n, total) => `문제 ${n} / ${total}`,
+      nextQuestion: '다음 문제 ›', showResult: '결과 보기', resultTitle: '어원 객관식 — 결과',
+      scoreLabel: (c, t) => `${c} / ${t} 정답`, retryQuiz: '다시 풀기',
+      comprehensiveTitle: '종합문제', wordAccLabel: '어원 · 예문 살펴보기',
+      defQuestion: '영영의미로 단어 찾기', synQuestion: (w) => `"${w}"의 동의어 찾기`, antQuestion: (w) => `"${w}"의 반의어 찾기`,
+      oddQuestion: '다음 중 나머지와 의미가 다른 것은?',
+      allExamplesLabel: '전체 예문', translatePending: '(비음성 구간으로 판단, 건너뜀',
+      correctMark: '✓ 정답!', btnCheckAnswers: '채점하기', answerToggle: '정답 보기',
+      matchToMenuBtn: '🏠 퀴즈 메뉴', backToTreeMobile: '🌳 나무 보기',
+      wholeWorksheetPreview: '전체 문제', wholeWorksheetAnswer: '전체 정답+해설',
+    },
+    en: {
+      back: '← All Trees', complete: 'Done ✓', searchPh: '🔍 Search root or word',
+      progressNote: (total, n) => `${n} of ${total} derived words viewed`,
+      analysisLabel: 'Morpheme Breakdown (click to jump to that root)', morphLabel: 'Etymology', exLabel: 'Examples',
+      noExample: '(Examples not ready for this word yet)', rootStory: 'Root Story',
+      pickTitle: 'Word Matching Game — Choose a difficulty', quizTitle: 'Matching Game',
+      lvBeginner: 'Beginner', lvInter: 'Intermediate', lvAdvanced: 'Advanced', pairsSuffix: ' pairs',
+      backLevels: '‹ Levels', retry: 'Shuffle Again', hint: (s) => `💡 Hint (show ${s}s)`,
+      winMsg: (s) => `🎉 All matched! ⏱ ${s}s`, newRecord: '🏆 New record!', prevRecord: (s) => `(best: ${s}s)`,
+      goQuiz: '🧩 Quiz', goProgress: '📊 Progress',
+      quizMenuTitle: 'Study Quiz — Pick a type',
+      qtMatch: 'Matching', qtWordcross: 'Crossword', qtWordfinder: 'Word Search', qtRootfinder: 'Root Search',
+      qtFillblank: 'Fill in the Blank', qtEtymc: 'Root Meaning Quiz', qtComprehensive: 'Comprehensive Quiz',
+      qtNoWords: 'Not enough words in this root to build a quiz.', qtNoData: 'Not enough data in this root for a comprehensive quiz.',
+      etymologyTree: 'Etymology Tree',
+      backToQuizMenu: '‹ Quiz Menu', regenBtn: '🔄 New Question Set',
+      printProblemBtn: '📄 Print Worksheet/PDF', printAnswerBtn: '📄 Print Answer Key/PDF',
+      printAllProblemBtn: '📄 Print Full Worksheet/PDF', printAllAnswerBtn: '📄 Print Full Answer Key/PDF',
+      wordcrossTitle: 'Crossword', wordfinderTitle: 'Word Search', rootfinderTitle: 'Root Search (this root + 10 related roots)',
+      fillblankTitle: 'Fill in the Blank', questionLabel: (n, total) => `Question ${n} / ${total}`,
+      prevBtn: '‹ Prev', nextBtn: 'Next ›', notEnoughExamples: 'Not enough words with examples.',
+      etymcTitle: 'Root Meaning Quiz', questionLabelShort: (n, total) => `Question ${n} / ${total}`,
+      nextQuestion: 'Next ›', showResult: 'See Results', resultTitle: 'Root Meaning Quiz — Results',
+      scoreLabel: (c, t) => `${c} / ${t} correct`, retryQuiz: 'Try Again',
+      comprehensiveTitle: 'Comprehensive Quiz', wordAccLabel: 'Etymology & Examples',
+      defQuestion: 'Find the word from its definition', synQuestion: (w) => `Find a synonym of "${w}"`, antQuestion: (w) => `Find an antonym of "${w}"`,
+      oddQuestion: 'Which one has a different meaning from the rest?',
+      allExamplesLabel: 'All Examples', translatePending: '(detected as non-speech, skipped',
+      correctMark: '✓ Correct!', btnCheckAnswers: 'Check Answers', answerToggle: 'Show Answer',
+      matchToMenuBtn: '🏠 Quiz Menu', backToTreeMobile: '🌳 View Tree',
+      wholeWorksheetPreview: 'All Questions', wholeWorksheetAnswer: 'All Answers + Explanations',
+    },
+  };
+  function t(key) { return (UI_STRINGS[uiLang] || UI_STRINGS.en)[key]; }
+  window.I18N = { t: (key) => { const v = t(key); return typeof v === 'function' ? v() : v; } }; // crossword/wordfinder-render.js가 기대하는 브릿지
+
+  async function localize(enText, koText) {
+    if (!enText && !koText) return '';
+    if (tgtLang === 'en') return enText || koText || '';
+    if (tgtLang === 'ko') return koText || enText || '';
+    if (enText) return await WordrootTranslate.translate(enText, tgtLang, 'en');
+    return await WordrootTranslate.translate(koText, tgtLang, 'ko'); // 영어 번역이 없으면 한글에서 직접 번역
+  }
+
+  // 퀴즈 힌트/단서 전용: morph_parts.translation_en은 "downturn→downturn"처럼
+  // 자기참조 번역이 섞여있어 답이 그대로 노출될 수 있으므로, 힌트는 항상 한글 뜻에서 번역.
+  async function localizeClue(koText) {
+    if (!koText) return '';
+    if (tgtLang === 'ko') return koText;
+    return await WordrootTranslate.translate(koText, tgtLang, 'ko');
+  }
+
+  // 예문 안에서 목표 단어(또는 geotourism/geotourist처럼 어간이 같은 파생어)를 눈에 띄게 강조
+  function highlightWordInExample(text, word) {
+    if (!text || !word) return text;
+    const stem = word.replace(/(is[tm]s?|tions?|ations?|ings?|ers?|als?|itys?|ous|ive)$/i, '');
+    const stemToUse = stem.length >= 4 ? stem : word;
+    const escaped = stemToUse.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp('\\b(' + escaped + '\\w*)', 'gi');
+    return text.replace(re, '<span class="ex-highlight">$1</span>');
+  }
+
+  function ttsBtn(text, langCode) {
+    if (!text) return '';
+    return `<button class="tts-btn" data-tts="${encodeURIComponent(text)}" data-lang="${langCode}" title="듣기">🔊</button>`;
+  }
+  rightPane.addEventListener('click', (e) => {
+    const btn = e.target.closest('.tts-btn');
+    if (!btn) return;
+    WordrootTTS.speak(decodeURIComponent(btn.dataset.tts), btn.dataset.lang);
+  });
+
+  function parseAnalysis(str) {
+    if (!str) return [];
+    return str.split('+').map(part => {
+      const [tok, mean] = part.split(':');
+      return { tok: (tok||'').trim(), mean: (mean||'').trim() };
+    });
+  }
+
+  function getAnalysisStr(w) {
+    // 한국어가 목표언어일 때만 한글, 그 외(영어 포함 모든 언어)는 영어를 기본 표시로
+    return (tgtLang !== 'ko' && w.word_analysis_en) ? w.word_analysis_en : w.word_analysis;
+  }
+
+  // 형태소별 한글/영어 뜻을 나란히 반환 (실시간 번역의 소스로 사용)
+  function getAnalysisPairs(w) {
+    const koParts = parseAnalysis(w.word_analysis);
+    const enParts = parseAnalysis(w.word_analysis_en || '');
+    return koParts.map((p, i) => ({ tok: p.tok, ko: p.mean, en: (enParts[i] && enParts[i].mean) || p.mean }));
+  }
+
+  function segmentWord(word, analysisStr) {
+    const parts = parseAnalysis(analysisStr);
+    if (!parts.length) return [{ text: word, tok: null }];
+    const wordLower = word.toLowerCase();
+    const segments = [];
+    let pos = 0;
+    for (const p of parts) {
+      const tokLower = p.tok.toLowerCase();
+      let idx = wordLower.indexOf(tokLower, pos);
+      let matchLen = tokLower.length;
+      if (idx === -1) {
+        // 철자가 완전히 안 맞으면(예: pathy vs pathic) 남은 부분을 대략 이어붙임
+        idx = pos;
+        matchLen = Math.min(tokLower.length, wordLower.length - pos);
+        if (matchLen <= 0) continue;
+      }
+      if (idx > pos) segments.push({ text: word.slice(pos, idx), tok: null });
+      segments.push({ text: word.slice(idx, idx + matchLen), tok: p.tok, mean: p.mean });
+      pos = idx + matchLen;
+    }
+    if (pos < word.length) segments.push({ text: word.slice(pos), tok: null });
+    return segments;
+  }
+
+  function colorFor(i) { return COLOR_PALETTE[i % COLOR_PALETTE.length]; }
+
+  // morph 문자열을 영어(형태소)와 한글(뜻풀이) 부분으로 분리해서 렌더링.
+  // 한글 부분에만 data-i18n 속성을 붙여, 구글번역 파이프라인이 이 부분만 골라 번역하도록 함.
+  // (data-i18n 이름은 기존 korean_meaning/kr_ex2 쪽에서 쓰시는 속성명에 맞춰 바꾸시면 됩니다.)
+  async function renderMorphHtml(w) {
+    const p = w.morph_parts;
+    if (!p) return w.morph || '';
+    const partsHtmlArr = await Promise.all(p.parts.map(async seg => {
+      if (seg.gloss == null) return seg.morpheme;
+      const gloss = await localize(seg.gloss_en, seg.gloss);
+      return `${seg.morpheme}(<span class="i18n-kr" data-i18n>${gloss}</span>)`;
+    }));
+    const translation = await localize(p.translation_en, p.translation);
+    return `${p.word} = ${partsHtmlArr.join(' + ')} → "<span class="i18n-kr" data-i18n>${translation}</span>"`;
+  }
+
+  function renderTitleHtml(word, analysisStr) {
+    const segs = segmentWord(word, analysisStr);
+    let colorIdx = 0;
+    return segs.map(s => {
+      if (!s.tok) return s.text;
+      const c = colorFor(colorIdx++);
+      const targetRoot = ALIAS_TO_ROOT[s.tok.toLowerCase()];
+      if (targetRoot && targetRoot !== rootId) {
+        return `<a class="seg" href="detail.html?root=${encodeURIComponent(targetRoot)}" style="color:${c}">${s.text}</a>`;
+      }
+      return `<span class="seg" style="color:${c}">${s.text}</span>`;
+    }).join('');
+  }
+
+  async function renderStoryHtml(data) {
+    const enBlock = `<div class="rs-block rs-en"><b>${data.element}</b> ${UI_STRINGS.en.rootStory}: ${ttsBtn(data.story_en, 'en')} ${data.story_en || '(translation pending)'}</div>`;
+    let otherBlock = '';
+    if (tgtLang !== 'en') {
+      const otherText = await localize(data.story_en, data.story);
+      const otherLabel = tgtLang === 'ko' ? '어근 이야기' : t('rootStory');
+      otherBlock = `<div class="rs-block rs-other" data-i18n><b>${data.element}</b> ${otherLabel}: ${ttsBtn(otherText, tgtLang)} ${otherText}</div>`;
+    }
+    return `<div class="root-story">${enBlock}${otherBlock}</div>`;
+  }
+
+  async function selectWord(w, idx, btn) {
+    lastSelected = { w, idx, btn };
+    if (typeof showContentMobile === 'function') showContentMobile(); // 모바일: 단어 선택하면 콘텐츠 전체화면으로 전환
+    if (btn) {
+      document.querySelectorAll('.word-slot').forEach(s => s.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+    if (idx != null && !picked.has(idx)) {
+      picked.add(idx);
+      if (w.word) saveVisitedWord(w.word.toLowerCase());
+      renderSlots();
+      const again = frame.querySelector('[data-idx="'+idx+'"]');
+      if (again) again.classList.add('selected');
+      document.getElementById('progressNote').textContent = t('progressNote')(DATA.words.length, picked.size);
+    }
+
+    const analysisStr = getAnalysisStr(w); // segmentWord용 (제목 색깔) - 철자는 언어 무관하게 동일
+    const pairs = getAnalysisPairs(w);
+    const chipArr = await Promise.all(pairs.map(async (p, i) => {
+      const c = colorFor(i);
+      const targetRoot = ALIAS_TO_ROOT[p.tok.toLowerCase()];
+      const gloss = await localize(p.en, p.ko);
+      const label = p.tok + (gloss ? ' · <span class="i18n-kr" data-i18n>' + gloss + '</span>' : '');
+      if (targetRoot && targetRoot !== rootId) {
+        return `<a class="chip" href="detail.html?root=${encodeURIComponent(targetRoot)}" style="background:${c}22;color:${c};box-shadow:0 0 0 1.5px ${c}55 inset;">${label}</a>`;
+      }
+      return `<span class="chip" style="background:${c}22;color:${c};">${label}</span>`;
+    }));
+    const chips = chipArr.join('');
+
+    const titleHtml = renderTitleHtml(w.word, analysisStr);
+
+    const meaningEnText = w.word_meaning_en || w.korean_meaning || '';
+    let meaningHtml = `<div class="word-meaning">${ttsBtn(meaningEnText, 'en')} ${meaningEnText}</div>`;
+    if (tgtLang !== 'en') {
+      const translated = await localize(w.word_meaning_en, w.word_meaning_kr || w.korean_meaning);
+      meaningHtml += `<div class="word-meaning-tgt" data-i18n>${ttsBtn(translated, tgtLang)} ${translated}</div>`;
+    }
+
+    let exampleHtml;
+    if (w.en_ex1) {
+      const nums = [1, 2, 3, 4].filter(n => w['en_ex' + n]);
+      const exBlocks = await Promise.all(nums.map(async n => {
+        const enTxt = w['en_ex' + n];
+        const enTxtHighlighted = highlightWordInExample(enTxt, w.word);
+        const otherTxt = tgtLang !== 'en' ? await localize(enTxt, w['kr_ex' + n]) : '';
+        return `<div class="example"><div class="en">${ttsBtn(enTxt, 'en')} ${enTxtHighlighted}</div>` +
+          (otherTxt ? `<div class="kr" data-i18n>${ttsBtn(otherTxt, tgtLang)} ${otherTxt}</div>` : '') +
+          `</div>`;
+      }));
+      exampleHtml = exBlocks.join('');
+    } else {
+      exampleHtml = `<div class="no-example">${t('noExample')}</div>`;
+    }
+
+    const belongsToTree = DATA.words.some(dw => dw.word && dw.word.toLowerCase() === w.word.toLowerCase());
+    const storyHtml = belongsToTree
+      ? await renderStoryHtml(DATA)
+      : `<div class="root-story search-msg" style="margin-top:20px;">🔍 이 단어는 특정 어근 트리에 속하지 않아 검색으로 바로 보여드리는 정보예요.</div>`;
+    const morphHtml = w.morph ? await renderMorphHtml(w) : '';
+
+    rightPane.innerHTML = `
+      <div class="quiz-back-row"><button id="wordDetailBack">${t('backToQuizMenu')}</button></div>
+      <div class="word-head"><h2>${ttsBtn(w.word, 'en')} ${titleHtml}</h2></div>
+      ${meaningHtml}
+      ${chips ? `<div class="label">${t('analysisLabel')}</div><div class="analysis-chips">${chips}</div>` : ''}
+      ${morphHtml ? `<div class="label">${t('morphLabel')}</div><div class="morph-box">${morphHtml}</div>` : ''}
+      <div class="label">${t('exLabel')}</div>
+      ${exampleHtml}
+      ${storyHtml}
+    `;
+    document.getElementById('wordDetailBack').addEventListener('click', renderQuizMenu);
+  }
+
+  renderSlots();
+  renderQuizMenu();
+
+  const QUIZ_TYPES = [
+    { id: 'match', icon: '🧩', get label() { return t('qtMatch'); } },
+    { id: 'wordcross', icon: '🔠', get label() { return t('qtWordcross'); } },
+    { id: 'wordfinder', icon: '🔍', get label() { return t('qtWordfinder'); } },
+    { id: 'rootfinder', icon: '🌱', get label() { return t('qtRootfinder'); } },
+    { id: 'fillblank', icon: '✏️', get label() { return t('qtFillblank'); } },
+    { id: 'etymc', icon: '❓', get label() { return t('qtEtymc'); } },
+    { id: 'comprehensive', icon: '📚', get label() { return t('qtComprehensive'); } },
+  ];
+
+  // 어원계통도: root를 위에, 파생 단어들을 아래에 나열한 SVG 가계도
+  function buildEtymologyTreeSVG(rootLabel, rootMeaning, words, visitedWords) {
+    visitedWords = visitedWords || new Set();
+    if (!words.length) return '';
+    const boxW = 108, boxH = 38, gapX = 12, gapY = 54;
+    const cols = Math.min(words.length, 6);
+    const rows = Math.ceil(words.length / cols);
+    const totalW = cols * (boxW + gapX) - gapX;
+    const svgW = totalW + 40;
+    const rootBoxH = 52; // 어원 뜻까지 두 줄로 보여주기 위해 root 박스를 키움
+    const svgH = 128 + rows * (boxH + gapY);
+    const rootX = svgW / 2;
+    const rootY = 40;
+    const meaningShort = (rootMeaning || '').length > 34 ? rootMeaning.slice(0, 33) + '…' : (rootMeaning || '');
+    const rootBoxW = Math.max(140, Math.max(rootLabel.length * 12, meaningShort.length * 7) + 30);
+
+    let childrenSvg = '';
+    words.forEach((w, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const rowCount = (row === rows - 1) ? (words.length - row * cols) : cols;
+      const rowW = rowCount * (boxW + gapX) - gapX;
+      const rowStartX = (svgW - rowW) / 2;
+      const x = rowStartX + col * (boxW + gapX);
+      const y = 116 + row * (boxH + gapY);
+      const cx = x + boxW / 2;
+      const isVisited = visitedWords.has(w.toLowerCase());
+      childrenSvg += `<path d="M ${rootX} ${rootY + rootBoxH / 2} L ${rootX} ${y - 14} L ${cx} ${y - 14} L ${cx} ${y}" fill="none" stroke="#B08968" stroke-width="1.4" />`;
+      const label = w.length > 13 ? w.slice(0, 12) + '…' : w;
+      const fillColor = isVisited ? '#E8EFD8' : '#fff';
+      const strokeColor = isVisited ? '#6B8F5C' : '#6B8F5C';
+      const strokeW = isVisited ? '2.2' : '1.4';
+      childrenSvg += `<g class="etym-node${isVisited ? ' etym-visited' : ''}" data-word="${w.replace(/"/g, '&quot;')}" style="cursor:pointer;">
+        <rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="8" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${strokeW}" />
+        <text x="${cx}" y="${y + boxH / 2 + 4}" text-anchor="middle" font-size="11" fill="#4A3423" font-family="inherit">${label}</text>
+        ${isVisited ? `<circle cx="${x + boxW - 9}" cy="${y + 9}" r="7" fill="#6B8F5C" /><text x="${x + boxW - 9}" y="${y + 12.5}" text-anchor="middle" font-size="9" fill="#fff">✓</text>` : ''}
+      </g>`;
+    });
+
+    return `
+      <svg viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:100%;">
+        <rect x="${rootX - rootBoxW / 2}" y="${rootY - rootBoxH / 2}" width="${rootBoxW}" height="${rootBoxH}" rx="10" fill="#6B8F5C" />
+        <text x="${rootX}" y="${rootY - 3}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="inherit">${rootLabel}</text>
+        ${meaningShort ? `<text x="${rootX}" y="${rootY + 15}" text-anchor="middle" font-size="10.5" fill="#EAF2E2" font-family="inherit">${meaningShort}</text>` : ''}
+        ${childrenSvg}
+      </svg>
+    `;
+  }
+
+  async function renderQuizMenu() {
+    const pool = DATA.words.filter(w => w.word && (w.word_meaning_kr || w.korean_meaning));
+    const storyHtml = await renderStoryHtml(DATA);
+    rightPane.innerHTML = `
+      <div class="match-quiz">
+        <div class="mq-title">🌳 ${DATA.element} ${t('quizMenuTitle')}</div>
+        <div class="quiz-menu-grid">
+          ${QUIZ_TYPES.map(q => `
+            <button class="quiz-menu-card${pool.length < 3 ? ' qm-soon' : ''}" data-quiz="${q.id}" ${pool.length < 3 ? 'disabled' : ''}>
+              <span class="qm-icon">${q.icon}</span>${q.label}
+            </button>
+          `).join('')}
+        </div>
+        ${pool.length < 3 ? `<div class="search-msg notfound">${t('qtNoWords')}</div>` : ''}
+        <div class="label" style="margin-top:18px;">🌳 ${t('etymologyTree')}</div>
+        <div class="etymology-tree-box">${buildEtymologyTreeSVG(DATA.element, DATA.meaning, pool.map(w => w.word), new Set([...picked].map(i => (DATA.words[i].word || '').toLowerCase())))}</div>
+        ${storyHtml}
+      </div>
+    `;
+    rightPane.querySelectorAll('.quiz-menu-card:not([disabled])').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.quiz;
+        if (id === 'match') renderDifficultyPicker();
+        else if (id === 'wordcross') renderWordCross();
+        else if (id === 'wordfinder') renderWordFinder();
+        else if (id === 'rootfinder') renderRootFinder();
+        else if (id === 'fillblank') renderFillBlank();
+        else if (id === 'etymc') renderEtymologyMC();
+        else if (id === 'comprehensive') renderComprehensiveQuiz();
+      });
+    });
+    rightPane.querySelectorAll('.etym-node').forEach(node => {
+      node.addEventListener('click', () => {
+        const word = node.dataset.word;
+        const idx = DATA.words.findIndex(w => w.word && w.word.toLowerCase() === word.toLowerCase());
+        if (idx === -1) return;
+        const slotBtn = frame.querySelector('[data-idx="' + idx + '"]');
+        selectWord(DATA.words[idx], idx, slotBtn);
+      });
+    });
+  }
+
+  async function renderDifficultyPicker() {
+    const pool = DATA.words.filter(w => w.word && (w.word_meaning_kr || w.korean_meaning));
+    if (pool.length < 3) return; // 단어가 너무 적으면 퀴즈 스킵
+    const levels = [
+      { label: t('lvBeginner'), pairs: 4 },
+      { label: t('lvInter'), pairs: 6 },
+      { label: t('lvAdvanced'), pairs: 8 },
+    ].filter(l => pool.length >= l.pairs);
+    if (levels.length === 0) { renderMatchQuiz(pool.length); return; }
+
+    const storyHtml = await renderStoryHtml(DATA);
+
+    rightPane.innerHTML = `
+      <div class="match-quiz">
+        <div class="quiz-back-row"><button id="backToMenu">${t('backToQuizMenu')}</button></div>
+        <div class="mq-title">🌳 ${DATA.element} ${t('pickTitle')}</div>
+        <div class="mq-level-picker">
+          ${levels.map(l => {
+            const best = localStorage.getItem('wordroot_best_' + rootId + '_' + l.pairs);
+            return `<button class="mq-level-btn" data-pairs="${l.pairs}">
+              <div class="mq-level-name">${l.label}</div>
+              <div class="mq-level-sub">${l.pairs}${t('pairsSuffix')}</div>
+              ${best ? `<div class="mq-level-best">🏆 ${best}${uiLang==='en'?'s':'초'}</div>` : ''}
+            </button>`;
+          }).join('')}
+        </div>
+        ${storyHtml}
+      </div>
+    `;
+    rightPane.querySelectorAll('.mq-level-btn').forEach(btn => {
+      btn.addEventListener('click', () => renderMatchQuiz(Number(btn.dataset.pairs)));
+    });
+    document.getElementById('backToMenu').addEventListener('click', renderQuizMenu);
+  }
+
+  // TODO: Firebase 연동 시 이 함수에서 wordroot-hub Firestore에 점수 기록 (Firestore 컬렉션 예: scores/{rootId}_{difficulty}/entries)
+  function submitScoreToLeaderboard(rid, difficultyPairs, seconds) {
+    // 지금은 로컬 최고기록만 저장. Firebase 연동되면 여기서 서버에도 함께 기록.
+  }
+
+  function renderMatchQuiz(targetPairs) {
+    const pool = DATA.words.filter(w => w.word && (w.word_meaning_kr || w.korean_meaning));
+    if (pool.length < 3) return; // 단어가 너무 적으면 퀴즈 스킵
+    const n = Math.min(targetPairs || 8, pool.length);
+    const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, n);
+    const cols = n >= 5 ? 4 : 3;
+
+    let cards = [];
+    picked.forEach((w, i) => {
+      const meaningText = tgtLang === 'en'
+        ? (w.word_meaning_en || w.korean_meaning.split(',')[0].split('(')[0].trim())
+        : (w.word_meaning_kr || w.korean_meaning).split(',')[0].split('(')[0].trim();
+      cards.push({ pairId: i, type: 'word', text: w.word });
+      cards.push({ pairId: i, type: 'meaning', text: meaningText });
+    });
+    cards = cards.sort(() => Math.random() - 0.5);
+    // 초기 순서(셔플된 순서)를 order 값으로 부여해둠 - 나중에 안 맞춘 카드는 이 순서를 유지
+    cards.forEach((c, i) => c.shuffleOrder = 100 + i);
+
+    rightPane.innerHTML = `
+      <div class="match-quiz">
+        <div class="mq-title-row">
+          <button class="mq-back" id="mqBack">${t('backLevels')}</button>
+          <div class="mq-title">🌳 ${DATA.element} ${t('quizTitle')}</div>
+          <div class="mq-timer" id="mqTimer">⏱ 0${uiLang==='en'?'s':'초'}</div>
+        </div>
+        <div class="match-grid" id="matchGrid" style="grid-template-columns: repeat(${cols}, 1fr);"></div>
+        <div class="mq-win" id="mqWin"></div>
+        <div class="mq-btns">
+          <button class="mq-retry" id="mqRetry">${t('retry')}</button>
+          <button class="mq-hint" id="mqHint">${t('hint')(1)}</button>
+          <button class="mq-hint" id="mqToMenu">${t('matchToMenuBtn')}</button>
+        </div>
+      </div>
+    `;
+
+    const grid = document.getElementById('matchGrid');
+    let flipped = [];
+    let locked = false;
+    let matchedCount = 0;
+    const totalPairs = picked.length;
+
+    let startTime = null;
+    let timerInterval = null;
+    const timerEl = document.getElementById('mqTimer');
+    function startTimerIfNeeded() {
+      if (startTime !== null) return;
+      startTime = Date.now();
+      timerInterval = setInterval(() => {
+        timerEl.textContent = '⏱ ' + Math.floor((Date.now() - startTime) / 1000) + (uiLang==='en'?'s':'초');
+      }, 1000);
+    }
+
+    grid.innerHTML = cards.map((c, i) => `
+      <div class="match-card" data-idx="${i}" data-pair="${c.pairId}" style="order: ${c.shuffleOrder};">
+        <div class="match-card-inner">
+          <div class="match-card-face match-card-back">🌿</div>
+          <div class="match-card-face match-card-front ${c.type}">${c.text}</div>
+        </div>
+      </div>
+    `).join('');
+
+    grid.addEventListener('click', (e) => {
+      const card = e.target.closest('.match-card');
+      if (!card || locked) return;
+      if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+      startTimerIfNeeded();
+      card.classList.add('flipped');
+      flipped.push(card);
+
+      if (flipped.length === 2) {
+        locked = true;
+        const [a, b] = flipped;
+        if (a.dataset.pair === b.dataset.pair) {
+          const color = COLOR_PALETTE[Number(a.dataset.pair) % COLOR_PALETTE.length];
+          a.classList.add('matched');
+          b.classList.add('matched');
+          a.style.setProperty('--pair-color', color);
+          b.style.setProperty('--pair-color', color);
+          // 맞춘 쌍은 그리드 맨 앞쪽으로 순서 재배치 (1122/3344 처럼), DOM에서 제거하지 않음 -> 계속 펼쳐진 채로 보임
+          a.style.order = matchedCount * 2;
+          b.style.order = matchedCount * 2 + 1;
+          matchedCount++;
+          flipped = [];
+          locked = false;
+          if (matchedCount === totalPairs) {
+            clearInterval(timerInterval);
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const key = 'wordroot_best_' + rootId + '_' + totalPairs;
+            const prevBest = localStorage.getItem(key);
+            const isNewBest = !prevBest || elapsed < Number(prevBest);
+            if (isNewBest) localStorage.setItem(key, elapsed);
+            submitScoreToLeaderboard(rootId, totalPairs, elapsed);
+            const winEl = document.getElementById('mqWin');
+            winEl.innerHTML = t('winMsg')(elapsed) + (isNewBest ? ' <b>' + t('newRecord') + '</b>' : ' ' + t('prevRecord')(prevBest));
+            winEl.classList.add('show');
+          }
+        } else {
+          setTimeout(() => {
+            a.classList.remove('flipped');
+            b.classList.remove('flipped');
+            flipped = [];
+            locked = false;
+          }, 800);
+        }
+      }
+    });
+
+    let hintLevel = 0;
+    const hintBtn = document.getElementById('mqHint');
+    hintBtn.addEventListener('click', () => {
+      if (locked) return;
+      hintLevel = Math.min(hintLevel + 1, 3);
+      const durationMs = hintLevel * 1000;
+      locked = true;
+      hintBtn.disabled = true;
+      const revealed = [...grid.querySelectorAll('.match-card:not(.matched)')];
+      revealed.forEach(c => c.classList.add('flipped'));
+      setTimeout(() => {
+        revealed.forEach(c => c.classList.remove('flipped'));
+        locked = false;
+        hintBtn.disabled = false;
+        const nextLevel = Math.min(hintLevel + 1, 3);
+        hintBtn.textContent = t('hint')(nextLevel);
+      }, durationMs);
+    });
+
+    document.getElementById('mqBack').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      renderDifficultyPicker();
+    });
+    document.getElementById('mqRetry').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      renderMatchQuiz(totalPairs);
+    });
+    document.getElementById('mqToMenu').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      renderQuizMenu();
+    });
+  }
+
+  // 공통 인쇄/PDF 저장 모듈 - jsPDF 대신 브라우저 인쇄(Ctrl+P > PDF로 저장) 재사용.
+  // 한글 폰트 임베드 문제가 없고, 화면 그대로 인쇄되는 TOPIK2와 같은 방식.
+  function printCurrentView(isAnswerMode) {
+    document.body.classList.toggle('print-answer-mode', !!isAnswerMode);
+    setTimeout(() => window.print(), 50);
+  }
+
+  // 아코디언 + 인쇄 버튼을 함께 렌더링하는 공용 헬퍼
+  async function renderWordAccordionBlock(container, labelText, wordItems) {
+    if (wordItems.length === 0) return;
+    const html = await buildWordAccordionHtml(wordItems);
+    container.innerHTML = `
+      <div class="label" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;">
+        <span>${labelText}</span>
+        <button id="printAccBtn" class="print-btn no-print">🖨 인쇄/PDF 저장</button>
+      </div>
+      ${html}
+    `;
+    wireWordAccordion(container);
+    container.querySelector('#printAccBtn').addEventListener('click', () => {
+      // 인쇄본에는 예문까지 다 펼쳐서 보이도록
+      container.querySelectorAll('.word-acc-body').forEach(b => b.classList.add('open'));
+      printCurrentView(false);
+    });
+  }
+
+  // 단어별 "어근-단어-영영의미-[예문 펼치기]" 아코디언 (어원객관식/빈칸채우기 공용)
+  async function buildWordAccordionHtml(wordItems) {
+    // wordItems: [{ rootLabel, word, wordObj }]
+    const rows = await Promise.all(wordItems.map(async ({ rootLabel, word, wordObj: w }, i) => {
+      const def = w.word_meaning_en || '';
+      let exHtml = '<span class="wa-def">(예문 없음)</span>';
+      const nums = [1, 2, 3, 4].filter(n => w['en_ex' + n]);
+      if (nums.length) {
+        const exParts = await Promise.all(nums.map(async n => {
+          const enTxt = w['en_ex' + n];
+          const tgtEx = tgtLang !== 'en' ? await localizeClue(w['kr_ex' + n] || '') : '';
+          return `<div class="wa-ex"><span class="en">${enTxt}</span>${tgtEx ? '<br>' + tgtEx : ''}</div>`;
+        }));
+        exHtml = exParts.join('');
+      }
+      return `
+        <div class="word-acc-item">
+          <div class="word-acc-header" data-idx="${i}">
+            <span class="wa-root">${rootLabel}</span><span>-</span>
+            <span class="wa-word">${word}</span><span>-</span>
+            <span class="wa-def">${def}</span>
+            <span class="wa-toggle">+</span>
+          </div>
+          <div class="word-acc-body" data-idx="${i}">${exHtml}</div>
+        </div>
+      `;
+    }));
+    return `<div class="word-acc-list">${rows.join('')}</div>`;
+  }
+
+  function wireWordAccordion(container) {
+    container.querySelectorAll('.word-acc-header').forEach(header => {
+      header.addEventListener('click', () => {
+        const idx = header.dataset.idx;
+        const body = container.querySelector(`.word-acc-body[data-idx="${idx}"]`);
+        const toggle = header.querySelector('.wa-toggle');
+        const isOpen = body.classList.toggle('open');
+        toggle.textContent = isOpen ? '−' : '+';
+      });
+    });
+  }
+
+  async function buildClueText(w) {
+    const enDef = w.word_meaning_en || '';
+    if (tgtLang === 'en') return enDef || w.word_meaning_kr || w.korean_meaning || '';
+    const translated = await localizeClue(w.word_meaning_kr || w.korean_meaning);
+    return enDef ? `${enDef} — ${translated}` : translated;
+  }
+
+  async function renderWordCross() {
+    const pool = DATA.words.filter(w => w.word && /^[A-Za-z]+$/.test(w.word) && (w.word_meaning_kr || w.korean_meaning)).slice(0, 14);
+    const words = await Promise.all(pool.map(async w => ({
+      answer: w.word,
+      clue: await buildClueText(w),
+    })));
+    const puzzle = CrosswordEngine.generateCrossword(words);
+    rightPane.innerHTML = `
+      <div class="match-quiz">
+        <div class="quiz-back-row"><button id="backToMenu">${t('backToQuizMenu')}</button><button id="regenBtn" style="margin-left:6px;">${t('regenBtn')}</button></div>
+        <div id="puzzle-book" class="active">
+          <div class="puzzle-print-header">
+            <span class="ph-brand">Wordroot</span>
+            <span class="ph-meta">${DATA.element} ${t('wordcrossTitle')}</span>
+          </div>
+          <div class="page page-left puzzle-page-left"><div id="puzzle-grid-container" style="width:100%;"></div></div>
+          <div class="page page-right puzzle-page-right">
+            <h2 class="puzzle-title">${DATA.element} ${t('wordcrossTitle')}</h2>
+            <div id="puzzle-clues-container"></div>
+            <div class="puzzle-print-footer">Wordroot</div>
+          </div>
+        </div>
+        <div class="mq-btns no-print">
+          <button class="print-btn" id="printProblemBtn">${t('printProblemBtn')}</button>
+          <button class="print-btn" id="printAnswerBtn">${t('printAnswerBtn')}</button>
+        </div>
+      </div>
+    `;
+    const ctrl = CrosswordRenderer.render(document.getElementById('puzzle-grid-container'), document.getElementById('puzzle-clues-container'), puzzle, { lang: tgtLang });
+    document.getElementById('backToMenu').addEventListener('click', renderQuizMenu);
+    document.getElementById('regenBtn').addEventListener('click', renderWordCross);
+    document.getElementById('printProblemBtn').addEventListener('click', () => { ctrl.clear(); printCurrentView(false); });
+    document.getElementById('printAnswerBtn').addEventListener('click', () => { ctrl.reveal(); printCurrentView(true); });
+  }
+
+  async function renderWordFinder() {
+    const pool = DATA.words.filter(w => w.word && /^[A-Za-z]+$/.test(w.word) && (w.word_meaning_kr || w.korean_meaning)).slice(0, 12);
+    const words = await Promise.all(pool.map(async w => ({
+      answer: w.word.toUpperCase(),
+      clue: await buildClueText(w),
+    })));
+    const puzzle = WordFinderEngine.generateWordSearch(words, { size: 13, fallbackLang: 'en' });
+    rightPane.innerHTML = `
+      <div class="match-quiz">
+        <div class="quiz-back-row"><button id="backToMenu">${t('backToQuizMenu')}</button><button id="regenBtn" style="margin-left:6px;">${t('regenBtn')}</button></div>
+        <div id="puzzle-book" class="active">
+          <div class="puzzle-print-header">
+            <span class="ph-brand">Wordroot</span>
+            <span class="ph-meta">${DATA.element} ${t('wordfinderTitle')}</span>
+          </div>
+          <div class="page page-left puzzle-page-left"><div id="puzzle-grid-container" style="width:100%;"></div></div>
+          <div class="page page-right puzzle-page-right">
+            <h2 class="puzzle-title">${DATA.element} ${t('wordfinderTitle')}</h2>
+            <div id="puzzle-clues-container"></div>
+            <div class="puzzle-print-footer">Wordroot</div>
+          </div>
+        </div>
+        <div class="mq-btns no-print">
+          <button class="print-btn" id="printProblemBtn">${t('printProblemBtn')}</button>
+          <button class="print-btn" id="printAnswerBtn">${t('printAnswerBtn')}</button>
+        </div>
+      </div>
+    `;
+    const ctrl = WordFinderRenderer.render(document.getElementById('puzzle-grid-container'), document.getElementById('puzzle-clues-container'), puzzle, { lang: tgtLang });
+    document.getElementById('backToMenu').addEventListener('click', renderQuizMenu);
+    document.getElementById('regenBtn').addEventListener('click', renderWordFinder);
+    document.getElementById('printProblemBtn').addEventListener('click', () => { ctrl.hideAll(); printCurrentView(false); });
+    document.getElementById('printAnswerBtn').addEventListener('click', () => { ctrl.revealAll(); printCurrentView(true); });
+  }
+
+  function extractKorean(meaningStr) {
+    if (!meaningStr) return null;
+    const m = meaningStr.match(/\(([^)]*[가-힣][^)]*)\)/);
+    if (m) return m[1];
+    return /[가-힣]/.test(meaningStr) ? meaningStr : null;
+  }
+
+  async function renderRootFinder() {
+    const allRootIds = Object.keys(ROOTS);
+    const others = allRootIds.filter(id => id !== rootId).sort(() => Math.random() - 0.5).slice(0, 10);
+    const sampleIds = [rootId, ...others];
+    const words = await Promise.all(sampleIds.map(async id => {
+      const r = ROOTS[id];
+      const element = r.element.split(',')[0].trim().replace(/[^A-Za-z]/g, '');
+      const ko = extractKorean(r.meaning);
+      const enPart = r.meaning.replace(/\([^)]*\)/, '').trim(); // 괄호 안 한글 제거한 영어 부분
+      let clue = enPart;
+      if (tgtLang !== 'en' && ko) {
+        const translated = await localizeClue(ko);
+        clue = `${enPart} — ${translated}`;
+      }
+      return { answer: element.toUpperCase(), clue };
+    }));
+    const validWords = words.filter(w => w.answer.length >= 2);
+    const puzzle = WordFinderEngine.generateWordSearch(validWords, { size: 12, fallbackLang: 'en' });
+    rightPane.innerHTML = `
+      <div class="match-quiz">
+        <div class="quiz-back-row"><button id="backToMenu">${t('backToQuizMenu')}</button><button id="regenBtn" style="margin-left:6px;">${t('regenBtn')}</button></div>
+        <div id="puzzle-book" class="active">
+          <div class="puzzle-print-header">
+            <span class="ph-brand">Wordroot</span>
+            <span class="ph-meta">${t('rootfinderTitle')}</span>
+          </div>
+          <div class="page page-left puzzle-page-left"><div id="puzzle-grid-container" style="width:100%;"></div></div>
+          <div class="page page-right puzzle-page-right">
+            <h2 class="puzzle-title">${t('rootfinderTitle')}</h2>
+            <div id="puzzle-clues-container"></div>
+            <div class="puzzle-print-footer">Wordroot</div>
+          </div>
+        </div>
+        <div class="mq-btns no-print">
+          <button class="print-btn" id="printProblemBtn">${t('printProblemBtn')}</button>
+          <button class="print-btn" id="printAnswerBtn">${t('printAnswerBtn')}</button>
+        </div>
+      </div>
+    `;
+    const ctrl = WordFinderRenderer.render(document.getElementById('puzzle-grid-container'), document.getElementById('puzzle-clues-container'), puzzle, { lang: tgtLang });
+    document.getElementById('backToMenu').addEventListener('click', renderQuizMenu);
+    document.getElementById('regenBtn').addEventListener('click', renderRootFinder);
+    document.getElementById('printProblemBtn').addEventListener('click', () => { ctrl.hideAll(); printCurrentView(false); });
+    document.getElementById('printAnswerBtn').addEventListener('click', () => { ctrl.revealAll(); printCurrentView(true); });
+  }
+
+  function renderFillBlank() {
+    const pool = DATA.words.filter(w => w.word && w.en_ex1);
+    if (pool.length < 4) {
+      rightPane.innerHTML = `<div class="match-quiz"><div class="quiz-back-row"><button id="backToMenu">${t('backToQuizMenu')}</button></div><div class="search-msg notfound">${t('notEnoughExamples')}</div></div>`;
+      document.getElementById('backToMenu').addEventListener('click', renderQuizMenu);
+      return;
+    }
+    const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, 12); // 문제 많을 때 대비, 최대 12개
+    const allWords = pool.map(w => w.word);
+
+    const items = picked.map(w => {
+      const sentence = w.en_ex1;
+      const re = new RegExp('\\b' + w.word + "s?\\b", 'i');
+      const m = sentence.match(re);
+      const before = m ? sentence.slice(0, m.index) : sentence;
+      const after = m ? sentence.slice(m.index + m[0].length) : '';
+      const distractors = allWords.filter(x => x !== w.word).sort(() => Math.random() - 0.5).slice(0, 3);
+      const choices = [...distractors, w.word].sort(() => Math.random() - 0.5).map(c => ({ text: c, isCorrect: c === w.word }));
+      return { before, after, answer: w.word, choices, meaningEn: w.word_meaning_en, meaningKr: w.word_meaning_kr || w.korean_meaning, wordObj: w };
+    });
+
+    let page = 0; // 화면에선 한 번에 하나씩 (문제 수가 많아도 스크롤 부담 없이), 인쇄는 마지막 문제에서 전체 한번에
+
+    async function buildFullWorksheetHtml(showAnswers) {
+      let headerHtml = '';
+      if (showAnswers) {
+        headerHtml = await renderStoryHtml(DATA);
+      }
+      const rows = await Promise.all(items.map(async (item, idx) => {
+        const blankContent = showAnswers ? item.answer : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
+        const choicesHtml = item.choices.map(c =>
+          `<span class="fb-choice-btn" style="display:inline-block;margin:2px;${showAnswers && c.isCorrect ? 'background:rgba(122,155,122,.3);border-color:var(--accent);' : ''}">${c.text}</span>`
+        ).join('');
+        let extra = '';
+        if (showAnswers) {
+          const translated = tgtLang !== 'en' ? (' — ' + await localizeClue(item.meaningKr)) : '';
+          const rid = WORD_TO_ROOT[item.answer.toLowerCase()];
+          const rootLabel = rid ? ROOTS[rid].element : DATA.element;
+          const accHtml = await buildWordAccordionHtml([{ rootLabel, word: item.answer, wordObj: item.wordObj }]);
+          extra = `
+            <div class="ss-item-status">✓ ${item.answer}: ${item.meaningEn || ''}${translated}</div>
+            <div class="label" style="margin-top:8px;">${t('allExamplesLabel')}</div>
+            ${accHtml}
+          `;
+        }
+        return `
+          <div class="ss-card fb-card" style="margin-bottom:14px;">
+            <p class="fb-sentence">${idx + 1}. ${item.before}<span class="fb-blank ${showAnswers ? 'is-filled' : ''}">${blankContent}</span>${item.after}</p>
+            <div class="fb-choices">${choicesHtml}</div>
+            ${extra}
+          </div>
+        `;
+      }));
+      return headerHtml + rows.join('');
+    }
+
+    function renderPage() {
+      const item = items[page];
+      const isLast = page === items.length - 1;
+      rightPane.innerHTML = `
+        <div class="match-quiz">
+          <div class="quiz-back-row"><button id="backToMenu">${t('backToQuizMenu')}</button><button id="regenBtn" style="margin-left:6px;">${t('regenBtn')}</button></div>
+          <div class="mq-title-row">
+            <div class="mq-title" style="flex:1;">🌳 ${DATA.element} ${t('fillblankTitle')}</div>
+            <div class="mq-timer">${t('questionLabel')(page + 1, items.length)}</div>
+          </div>
+          <div id="fbList"></div>
+          <div class="mq-btns">
+            <button class="mq-retry" id="fbPrev" ${page === 0 ? 'disabled' : ''}>${t('prevBtn')}</button>
+            <button class="mq-retry" id="fbNext" ${isLast ? 'disabled' : ''}>${t('nextBtn')}</button>
+          </div>
+          ${isLast ? `
+          <div class="mq-btns no-print">
+            <button class="print-btn" id="printProblemBtn">${t('printAllProblemBtn')}</button>
+            <button class="print-btn" id="printAnswerBtn">${t('printAllAnswerBtn')}</button>
+          </div>` : ''}
+        </div>
+      `;
+      const list = document.getElementById('fbList');
+      const card = document.createElement('div');
+      card.className = 'ss-card fb-card';
+      card.innerHTML = `
+        <p class="fb-sentence">${item.before}<span class="fb-blank">&nbsp;</span>${item.after}</p>
+        <div class="fb-choices">
+          ${item.choices.map(c => `<button type="button" class="fb-choice-btn" data-correct="${c.isCorrect}">${c.text}</button>`).join('')}
+        </div>
+        <div class="ss-item-status"></div>
+        <div id="fbWordAcc"></div>
+      `;
+      list.appendChild(card);
+      const blank = card.querySelector('.fb-blank');
+      const status = card.querySelector('.ss-item-status');
+      const wordAccEl = card.querySelector('#fbWordAcc');
+      async function showChoiceWords() {
+        const wordItems = item.choices.map(c => {
+          const w = WORDS[c.text.toLowerCase()];
+          if (!w) return null;
+          const rid = WORD_TO_ROOT[c.text.toLowerCase()];
+          const rootLabel = rid ? ROOTS[rid].element : '-';
+          return { rootLabel, word: c.text, wordObj: w };
+        }).filter(Boolean);
+        await renderWordAccordionBlock(wordAccEl, t('choiceWordsLabel'), wordItems);
+      }
+      card.querySelectorAll('.fb-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          if (btn.dataset.correct === 'true') {
+            btn.classList.add('is-correct');
+            card.querySelectorAll('.fb-choice-btn').forEach(b => b.disabled = true);
+            blank.textContent = item.answer;
+            blank.classList.add('is-filled');
+            status.textContent = t('correctMark');
+            (async () => {
+              const translated = tgtLang !== 'en' ? (' — ' + await localizeClue(item.meaningKr)) : '';
+              status.textContent = `${t('correctMark')} ${item.meaningEn || ''}${translated}`;
+            })();
+            showChoiceWords();
+          } else {
+            btn.classList.add('is-wrong');
+            setTimeout(() => { btn.disabled = true; }, 300);
+          }
+        });
+      });
+      document.getElementById('backToMenu').addEventListener('click', renderQuizMenu);
+      document.getElementById('regenBtn').addEventListener('click', renderFillBlank);
+      const prevBtn = document.getElementById('fbPrev');
+      const nextBtn = document.getElementById('fbNext');
+      if (page > 0) prevBtn.addEventListener('click', () => { page--; renderPage(); });
+      if (page < items.length - 1) nextBtn.addEventListener('click', () => { page++; renderPage(); });
+
+      if (isLast) {
+        document.getElementById('printProblemBtn').addEventListener('click', async () => {
+          const html = await buildFullWorksheetHtml(false);
+          rightPane.querySelector('.match-quiz').insertAdjacentHTML('beforeend', `<div id="fbWorksheet"><div class="mq-title">${DATA.element} ${t('fillblankTitle')} - ${t('wholeWorksheetPreview')}</div>${html}</div>`);
+          printCurrentView(false);
+        });
+        document.getElementById('printAnswerBtn').addEventListener('click', async () => {
+          const html = await buildFullWorksheetHtml(true);
+          const worksheetContainer = document.createElement('div');
+          worksheetContainer.id = 'fbWorksheet';
+          worksheetContainer.innerHTML = `<div class="mq-title">${DATA.element} ${t('fillblankTitle')} - ${t('wholeWorksheetAnswer')}</div>${html}`;
+          rightPane.querySelector('.match-quiz').appendChild(worksheetContainer);
+          wireWordAccordion(worksheetContainer); // 화면에서는 +/- 로 접었다 펼 수 있게
+          // 인쇄/PDF 저장 시에는 전부 펼친 상태로 출력
+          worksheetContainer.querySelectorAll('.word-acc-body').forEach(b => b.classList.add('open'));
+          worksheetContainer.querySelectorAll('.word-acc-toggle, .wa-toggle').forEach(t => t.textContent = '−');
+          printCurrentView(true);
+        });
+      }
+    }
+
+    renderPage();
+  }
+
+  function renderComprehensiveQuiz() {
+    const pool = DATA.words.filter(w => w.word && w.word_meaning_en);
+    const globalWords = Object.values(WORDS);
+
+    function pickDistractors(excludeTexts, count, sourceWords) {
+      const excludeLower = excludeTexts.map(t => t.toLowerCase());
+      const candidates = sourceWords.filter(w => !excludeLower.includes(w.word.toLowerCase()));
+      return [...candidates].sort(() => Math.random() - 0.5).slice(0, count).map(w => w.word);
+    }
+
+    // 유형 A: 영영정의 -> 단어 찾기 (최대 10문제)
+    const typeAPool = [...pool].sort(() => Math.random() - 0.5).slice(0, 10);
+    const typeAQuestions = typeAPool.map(w => {
+      const distractors = pickDistractors([w.word], 3, pool.length >= 4 ? pool : globalWords);
+      const choices = [...distractors, w.word].sort(() => Math.random() - 0.5);
+      return { type: 'def', label: t('defQuestion'), prompt: w.word_meaning_en, choices, correct: w.word, subject: w.word };
+    });
+
+    // 유형 B: 동의어 (5~7문제) - 이 root에 동의어 있는 단어 우선, 부족하면 전역에서 보충
+    let synCandidates = pool.filter(w => w.synonym);
+    const synTarget = 6;
+    if (synCandidates.length < 5) {
+      const extra = globalWords.filter(w => w.synonym && !synCandidates.some(s => s.word === w.word));
+      synCandidates = [...synCandidates, ...extra.sort(() => Math.random() - 0.5)];
+    }
+    const typeBPool = [...synCandidates].sort(() => Math.random() - 0.5).slice(0, synTarget);
+    const typeBQuestions = typeBPool.map(w => {
+      const distractors = pickDistractors([w.word, w.synonym], 3, globalWords);
+      const choices = [...distractors, w.synonym].sort(() => Math.random() - 0.5);
+      return { type: 'syn', label: t('synQuestion')(w.word), prompt: w.word, choices, correct: w.synonym, subject: w.word };
+    });
+
+    // 유형 C: 반의어 (3~5문제) - 이 root에 반의어 있는 단어 우선, 부족하면 전역에서 보충
+    let antCandidates = pool.filter(w => w.antonym);
+    const antTarget = 4;
+    if (antCandidates.length < 3) {
+      const extra = globalWords.filter(w => w.antonym && !antCandidates.some(s => s.word === w.word));
+      antCandidates = [...antCandidates, ...extra.sort(() => Math.random() - 0.5)];
+    }
+    const typeCPool = [...antCandidates].sort(() => Math.random() - 0.5).slice(0, antTarget);
+    const typeCQuestions = typeCPool.map(w => {
+      const distractors = pickDistractors([w.word, w.antonym], 3, globalWords);
+      const choices = [...distractors, w.antonym].sort(() => Math.random() - 0.5);
+      return { type: 'ant', label: t('antQuestion')(w.word), prompt: w.word, choices, correct: w.antonym, subject: w.word };
+    });
+
+    // 유형 D: 다음 중 나머지와 의미가 다른 것은? (동의어값을 공유하는 단어 클러스터 활용, 최대 4문제)
+    const synClusters = {};
+    globalWords.forEach(w => {
+      if (w.synonym) {
+        const key = w.synonym.toLowerCase();
+        (synClusters[key] = synClusters[key] || []).push(w.word);
+      }
+    });
+    const clusterKeys = Object.keys(synClusters).filter(k => synClusters[k].length >= 2);
+    const oddPool = [...clusterKeys].sort(() => Math.random() - 0.5).slice(0, 4);
+    const typeDQuestions = oddPool.map(key => {
+      const members = [...new Set([key, ...synClusters[key]])];
+      const sameGroup = [...members].sort(() => Math.random() - 0.5).slice(0, 3);
+      let oddWord;
+      let guard = 0;
+      do {
+        oddWord = globalWords[Math.floor(Math.random() * globalWords.length)].word;
+        guard++;
+      } while (members.some(m => m.toLowerCase() === oddWord.toLowerCase()) && guard < 50);
+      const choices = [...sameGroup, oddWord].sort(() => Math.random() - 0.5);
+      return { type: 'odd', label: t('oddQuestion'), prompt: '', choices, correct: oddWord, subject: key };
+    });
+
+    // 문제 유형별로 해설에 보여줄 단어들(어원/예문 아코디언용) 뽑기
+    function getExplanationWords(q) {
+      const keys = q.type === 'odd' ? q.choices : [q.subject, q.correct];
+      const seen = new Set();
+      return keys.filter(Boolean).map(k => k.toLowerCase())
+        .filter(k => { if (seen.has(k)) return false; seen.add(k); return true; })
+        .map(key => {
+          const wordObj = WORDS[key];
+          if (!wordObj) return null;
+          const rid = WORD_TO_ROOT[key];
+          const rootLabel = rid ? ROOTS[rid].element : '-';
+          return { rootLabel, word: wordObj.word, wordObj };
+        }).filter(Boolean);
+    }
+
+    const allQuestions = [...typeAQuestions, ...typeBQuestions, ...typeCQuestions, ...typeDQuestions];
+    if (allQuestions.length === 0) {
+      rightPane.innerHTML = `<div class="match-quiz"><div class="quiz-back-row"><button id="backToMenu">${t('backToQuizMenu')}</button></div><div class="search-msg notfound">' + t('qtNoData') + '</div></div>`;
+      document.getElementById('backToMenu').addEventListener('click', renderQuizMenu);
+      return;
+    }
+
+    let qIdx = 0;
+    let correctCount = 0;
+    const total = allQuestions.length;
+
+    function renderQuestion() {
+      const q = allQuestions[qIdx];
+      const isLast = qIdx === total - 1;
+      rightPane.innerHTML = `
+        <div class="match-quiz">
+          <div class="quiz-back-row"><button id="backToMenu">${t('backToQuizMenu')}</button><button id="regenBtn" style="margin-left:6px;">${t('regenBtn')}</button></div>
+          <div class="mq-title-row">
+            <div class="mq-title" style="flex:1;">📚 ${DATA.element} ${t('comprehensiveTitle')}</div>
+            <div class="mq-timer">${t('questionLabelShort')(qIdx + 1, total)}</div>
+          </div>
+          <div class="ss-card" style="text-align:center;">
+            <div class="label" style="margin-bottom:6px;">${q.label}</div>
+            ${q.prompt ? `<p style="font-size:18px;font-weight:700;color:var(--accent);margin:0 0 16px;">${q.prompt}</p>` : ""}
+            <div class="fb-choices" id="compChoices" style="grid-template-columns:1fr;"></div>
+            <div class="ss-item-status" id="compStatus"></div>
+          </div>
+          <div id="compWordAcc"></div>
+          <button class="mq-retry" id="compNext" style="margin-top:14px;">${isLast ? t('showResult') : t('nextQuestion')}</button>
+        </div>
+      `;
+      const choicesEl = document.getElementById('compChoices');
+      choicesEl.innerHTML = q.choices.map(c => `<button type="button" class="fb-choice-btn" data-correct="${c === q.correct}">${c}</button>`).join('');
+      const status = document.getElementById('compStatus');
+      const wordAccEl = document.getElementById('compWordAcc');
+      choicesEl.querySelectorAll('.fb-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          if (btn.dataset.correct === 'true') {
+            btn.classList.add('is-correct');
+            choicesEl.querySelectorAll('.fb-choice-btn').forEach(b => b.disabled = true);
+            status.textContent = t('correctMark');
+            correctCount++;
+            renderWordAccordionBlock(wordAccEl, t('wordAccLabel'), getExplanationWords(q));
+          } else {
+            btn.classList.add('is-wrong');
+            setTimeout(() => { btn.disabled = true; }, 300);
+          }
+        });
+      });
+      document.getElementById('compNext').addEventListener('click', () => {
+        if (isLast) renderResult(); else { qIdx++; renderQuestion(); }
+      });
+      document.getElementById('backToMenu').addEventListener('click', renderQuizMenu);
+      document.getElementById('regenBtn').addEventListener('click', renderComprehensiveQuiz);
+    }
+
+    async function buildFullWorksheetHtml(showAnswers) {
+      const rows = await Promise.all(allQuestions.map(async (q, idx) => {
+        const choicesHtml = q.choices.map(c =>
+          `<span class="fb-choice-btn" style="display:block;margin:4px 0;${showAnswers && c === q.correct ? 'background:rgba(122,155,122,.3);border-color:var(--accent);' : ''}">${c}</span>`
+        ).join('');
+        let accHtml = '';
+        if (showAnswers) {
+          const words = getExplanationWords(q);
+          if (words.length) {
+            const raw = await buildWordAccordionHtml(words);
+            accHtml = `<div class="label" style="margin-top:8px;">${t('wordAccLabel')}</div>${raw.replace(/class="word-acc-body"/g, 'class="word-acc-body open"')}`;
+          }
+        }
+        return `
+          <div class="ss-card" style="margin-bottom:14px;text-align:center;">
+            <div class="label" style="margin-bottom:6px;">${idx + 1}. ${q.label}</div>
+            ${q.prompt ? `<p style="font-size:16px;font-weight:700;color:var(--accent);margin-bottom:10px;">${q.prompt}</p>` : ""}
+            <div class="fb-choices" style="grid-template-columns:1fr;">${choicesHtml}</div>
+            ${accHtml}
+          </div>
+        `;
+      }));
+      return rows.join('');
+    }
+
+    function renderResult() {
+      rightPane.innerHTML = `
+        <div class="match-quiz">
+          <div class="quiz-back-row"><button id="backToMenu">${t('backToQuizMenu')}</button></div>
+          <div class="mq-title">📚 ${t('comprehensiveTitle')} — ${t('showResult')}</div>
+          <div class="ss-card" style="text-align:center;">
+            <p style="font-size:20px;font-weight:700;color:var(--accent);">${t('scoreLabel')(correctCount, total)}</p>
+          </div>
+          <button class="mq-retry" id="compRetry" style="margin-top:14px;">${t('retryQuiz')}</button>
+          <div class="mq-btns no-print">
+            <button class="print-btn" id="printProblemBtn">${t('printAllProblemBtn')}</button>
+            <button class="print-btn" id="printAnswerBtn">${t('printAllAnswerBtn')}</button>
+          </div>
+          <div id="compWorksheet"></div>
+        </div>
+      `;
+      document.getElementById('compRetry').addEventListener('click', renderComprehensiveQuiz);
+      document.getElementById('backToMenu').addEventListener('click', renderQuizMenu);
+      document.getElementById('printProblemBtn').addEventListener('click', async () => {
+        const html = await buildFullWorksheetHtml(false);
+        document.getElementById('compWorksheet').innerHTML = `<div class="mq-title">${t('comprehensiveTitle')} - ${t('wholeWorksheetPreview')} (${total})</div>${html}`;
+        printCurrentView(false);
+      });
+      document.getElementById('printAnswerBtn').addEventListener('click', async () => {
+        const html = await buildFullWorksheetHtml(true);
+        document.getElementById('compWorksheet').innerHTML = `<div class="mq-title">${t('comprehensiveTitle')} - ${t('wholeWorksheetAnswer')}</div>${html}`;
+        printCurrentView(true);
+      });
+    }
+
+    renderQuestion();
+  }
+
+  function renderEtymologyMC() {
+    const allRootIds = Object.keys(ROOTS);
+    const others = allRootIds.filter(id => id !== rootId).sort(() => Math.random() - 0.5);
+    const sessionIds = [rootId, ...others].slice(0, 10); // 현재 root 포함 최대 10문제 세션
+    let qIdx = 0;
+    let correctCount = 0;
+    const sessionChoices = []; // 각 문제별 4지선다 보기(순서 고정) 기록 - 인쇄 시 재사용
+
+    async function showRelatedWords(qRootId) {
+      const r = ROOTS[qRootId];
+      const wordItems = (r.word_keys || []).slice(0, 8).map(k => ({
+        rootLabel: r.element, word: WORDS[k] ? WORDS[k].word : k, wordObj: WORDS[k]
+      })).filter(x => x.wordObj);
+      const container = document.getElementById('etyWordAcc');
+      if (container) await renderWordAccordionBlock(container, t('relatedWordsLabel')(r.element), wordItems);
+    }
+
+    async function renderQuestion() {
+      const qRootId = sessionIds[qIdx];
+      const qRoot = ROOTS[qRootId];
+      const correctMeaning = qRoot.meaning;
+      const distractors = allRootIds.filter(id => id !== qRootId).sort(() => Math.random() - 0.5).slice(0, 3).map(id => ROOTS[id].meaning);
+      const choices = [...distractors, correctMeaning].sort(() => Math.random() - 0.5);
+      sessionChoices[qIdx] = { qRootId, element: qRoot.element, choices, correctMeaning };
+      const isLast = qIdx === sessionIds.length - 1;
+
+      rightPane.innerHTML = `
+        <div class="match-quiz">
+          <div class="quiz-back-row"><button id="backToMenu">${t('backToQuizMenu')}</button><button id="regenBtn" style="margin-left:6px;">${t('regenBtn')}</button></div>
+          <div class="mq-title-row">
+            <div class="mq-title" style="flex:1;">🌳 ${t('etymcTitle')}</div>
+            <div class="mq-timer">${t('questionLabelShort')(qIdx + 1, sessionIds.length)}</div>
+          </div>
+          <div class="ss-card" style="text-align:center;">
+            <p style="font-size:24px;font-weight:700;color:var(--accent);margin:0 0 16px;">${qRoot.element}</p>
+            <div class="fb-choices" id="etyChoices" style="grid-template-columns:1fr;"></div>
+            <div class="ss-item-status" id="etyStatus"></div>
+          </div>
+          <div id="etyWordAcc"></div>
+          <button class="mq-retry" id="etyNext" style="margin-top:14px;">${isLast ? t('showResult') : t('nextQuestion')}</button>
+        </div>
+      `;
+      const choicesEl = document.getElementById('etyChoices');
+      choicesEl.innerHTML = choices.map(c => `<button type="button" class="fb-choice-btn" data-correct="${c === correctMeaning}">${c}</button>`).join('');
+      const status = document.getElementById('etyStatus');
+      choicesEl.querySelectorAll('.fb-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          if (btn.dataset.correct === 'true') {
+            btn.classList.add('is-correct');
+            choicesEl.querySelectorAll('.fb-choice-btn').forEach(b => b.disabled = true);
+            status.textContent = t('correctMark');
+            correctCount++;
+            showRelatedWords(qRootId);
+          } else {
+            btn.classList.add('is-wrong');
+            setTimeout(() => { btn.disabled = true; }, 300);
+          }
+        });
+      });
+      document.getElementById('etyNext').addEventListener('click', () => {
+        if (isLast) {
+          renderResult();
+        } else {
+          qIdx++;
+          renderQuestion();
+        }
+      });
+      document.getElementById('backToMenu').addEventListener('click', renderQuizMenu);
+      document.getElementById('regenBtn').addEventListener('click', renderEtymologyMC);
+    }
+
+    async function buildFullWorksheetHtml(showAnswers) {
+      const rows = await Promise.all(sessionChoices.map(async (q, idx) => {
+        const choicesHtml = q.choices.map(c =>
+          `<span class="fb-choice-btn" style="display:block;margin:4px 0;${showAnswers && c === q.correctMeaning ? 'background:rgba(122,155,122,.3);border-color:var(--accent);' : ''}">${c}</span>`
+        ).join('');
+        let wordsHtml = '';
+        if (showAnswers) {
+          const r = ROOTS[q.qRootId];
+          const wordItems = (r.word_keys || []).slice(0, 5).map(k => ({
+            rootLabel: r.element, word: WORDS[k] ? WORDS[k].word : k, wordObj: WORDS[k]
+          })).filter(x => x.wordObj);
+          const accHtml = await buildWordAccordionHtml(wordItems);
+          wordsHtml = `<div style="margin-top:8px;">${accHtml.replace(/class="word-acc-body"/g, 'class="word-acc-body open"')}</div>`;
+        }
+        return `
+          <div class="ss-card" style="margin-bottom:14px;text-align:center;">
+            <p style="font-size:18px;font-weight:700;color:var(--accent);margin-bottom:10px;">${idx + 1}. ${q.element}</p>
+            <div class="fb-choices" style="grid-template-columns:1fr;">${choicesHtml}</div>
+            ${wordsHtml}
+          </div>
+        `;
+      }));
+      return rows.join('');
+    }
+
+    function renderResult() {
+      rightPane.innerHTML = `
+        <div class="match-quiz">
+          <div class="quiz-back-row"><button id="backToMenu">${t('backToQuizMenu')}</button></div>
+          <div class="mq-title">🌳 ${t('etymcTitle')} — ${t('showResult')}</div>
+          <div class="ss-card" style="text-align:center;">
+            <p style="font-size:20px;font-weight:700;color:var(--accent);">${t('scoreLabel')(correctCount, sessionIds.length)}</p>
+          </div>
+          <button class="mq-retry" id="etyRetry" style="margin-top:14px;">${t('retryQuiz')}</button>
+          <div class="mq-btns no-print">
+            <button class="print-btn" id="printProblemBtn">${t('printAllProblemBtn')}</button>
+            <button class="print-btn" id="printAnswerBtn">${t('printAllAnswerBtn')}</button>
+          </div>
+          <div id="etyWorksheet"></div>
+        </div>
+      `;
+      document.getElementById('etyRetry').addEventListener('click', renderEtymologyMC);
+      document.getElementById('backToMenu').addEventListener('click', renderQuizMenu);
+      document.getElementById('printProblemBtn').addEventListener('click', async () => {
+        const html = await buildFullWorksheetHtml(false);
+        document.getElementById('etyWorksheet').innerHTML = `<div class="mq-title">${t('etymcTitle')} - ${t('wholeWorksheetPreview')} (10)</div>${html}`;
+        printCurrentView(false);
+      });
+      document.getElementById('printAnswerBtn').addEventListener('click', async () => {
+        const html = await buildFullWorksheetHtml(true);
+        document.getElementById('etyWorksheet').innerHTML = `<div class="mq-title">${t('etymcTitle')} - ${t('wholeWorksheetAnswer')}</div>${html}`;
+        printCurrentView(true);
+      });
+    }
+
+    renderQuestion();
+  }
+
+  // URL의 ?word= 로 들어온 경우 해당 단어 자동 선택 (다른 root에서 단어검색으로 넘어온 경우)
+  const wantWord = params.get('word');
+  if (wantWord) {
+    const idx = DATA.words.findIndex(w => w.word && w.word.toLowerCase() === wantWord.toLowerCase());
+    if (idx !== -1) {
+      const btn = frame.querySelector('[data-idx="'+idx+'"]');
+      if (btn) selectWord(DATA.words[idx], idx, btn);
+    } else {
+      // 이 root의 트리엔 없지만 전역 단어사전엔 있는 단어(orphan word) - 검색으로 바로 보여줌
+      const standaloneWord = WORDS[wantWord.toLowerCase()];
+      if (standaloneWord) selectWord(standaloneWord, null, null);
+    }
+  }
+
+  function findRootByElement(query) {
+    const q = query.toLowerCase().trim();
+    let exact = null, partial = null;
+    for (const rid of Object.keys(ROOTS)) {
+      const tokens = ROOTS[rid].element.toLowerCase().split(/[,\s]+/).map(t => t.replace(/-/g, ''));
+      if (tokens.includes(q)) { exact = rid; break; }
+      if (!partial && ROOTS[rid].element.toLowerCase().includes(q)) partial = rid;
+    }
+    return exact || partial;
+  }
+
+  function goToSearchResult(type, id) {
+    if (type === 'root') {
+      if (id === rootId) { document.getElementById('searchSuggest').classList.remove('show'); return; }
+      location.href = 'detail.html?root=' + encodeURIComponent(id);
+      return;
+    }
+    const idx2 = DATA.words.findIndex(w => w.word && w.word.toLowerCase() === id);
+    if (idx2 !== -1) {
+      const btn = frame.querySelector('[data-idx="'+idx2+'"]');
+      if (btn) selectWord(DATA.words[idx2], idx2, btn);
+      document.getElementById('searchSuggest').classList.remove('show');
+      return;
+    }
+    const wr = WORD_TO_ROOT[id];
+    if (wr) { location.href = 'detail.html?root=' + encodeURIComponent(wr) + '&word=' + encodeURIComponent(id); return; }
+    // 특정 root에 안 속한 단어(orphan) - 현재 트리에 그대로 두고 단어 정보만 표시
+    const standaloneWord = WORDS[id];
+    if (standaloneWord) {
+      selectWord(standaloneWord, null, null);
+      document.getElementById('searchSuggest').classList.remove('show');
+    }
+  }
+
+  function highlightMatch(text, query) {
+    if (!query) return text;
+    const idx = text.toLowerCase().indexOf(query.toLowerCase());
+    if (idx === -1) return text;
+    return text.slice(0, idx) + '<span class="match-hl">' + text.slice(idx, idx + query.length) + '</span>' + text.slice(idx + query.length);
+  }
+
+  function renderSuggestions(query) {
+    const box = document.getElementById('searchSuggest');
+    const q = query.trim().toLowerCase();
+    if (!q) { box.classList.remove('show'); box.innerHTML = ''; return; }
+
+    const rootPrefix = [], rootSubstr = [];
+    for (const rid of Object.keys(ROOTS)) {
+      const tokens = ROOTS[rid].element.toLowerCase().split(/[,\s]+/).map(t => t.replace(/-/g, ''));
+      if (tokens.some(t => t.startsWith(q))) rootPrefix.push(rid);
+      else if (tokens.some(t => t.includes(q))) rootSubstr.push(rid);
+    }
+    const rootHits = [...rootPrefix, ...rootSubstr].slice(0, 8);
+
+    const wordPrefix = [], wordSubstr = [];
+    for (const word of Object.keys(WORDS)) {
+      if (word.startsWith(q)) wordPrefix.push(word);
+      else if (q.length >= 2 && word.includes(q)) wordSubstr.push(word);
+    }
+    wordPrefix.sort((a, b) => a.length - b.length || a.localeCompare(b));
+    wordSubstr.sort((a, b) => a.length - b.length || a.localeCompare(b));
+    const wordHits = [...wordPrefix, ...wordSubstr].slice(0, 15);
+
+    if (rootHits.length === 0 && wordHits.length === 0) {
+      box.innerHTML = '<div class="empty">일치하는 어근/단어가 없어요</div>';
+      box.classList.add('show');
+      return;
+    }
+    let html = '';
+    if (rootHits.length) {
+      html += '<div class="group-label">어근</div>';
+      html += rootHits.map(rid =>
+        `<div class="item" data-type="root" data-id="${rid}"><b>${highlightMatch(ROOTS[rid].element, q)}</b><span class="meaning">${ROOTS[rid].meaning}</span></div>`
+      ).join('');
+    }
+    if (wordHits.length) {
+      html += '<div class="group-label">단어</div>';
+      html += wordHits.map(w =>
+        `<div class="item" data-type="word" data-id="${w}"><span>${highlightMatch(w, q)}</span></div>`
+      ).join('');
+    }
+    box.innerHTML = html;
+    box.classList.add('show');
+    box.querySelectorAll('.item').forEach(el => {
+      el.addEventListener('click', () => goToSearchResult(el.dataset.type, el.dataset.id));
+    });
+  }
+
+  const searchBoxEl = document.getElementById('searchBox');
+  searchBoxEl.addEventListener('input', (e) => renderSuggestions(e.target.value));
+  searchBoxEl.addEventListener('focus', (e) => { if (e.target.value.trim()) renderSuggestions(e.target.value); });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-wrap')) document.getElementById('searchSuggest').classList.remove('show');
+  });
+
+  searchBoxEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { document.getElementById('searchSuggest').classList.remove('show'); return; }
+    if (e.key !== 'Enter') return;
+    const query = e.target.value.trim();
+    if (!query) return;
+    const wordKey = query.toLowerCase();
+
+    const idx = DATA.words.findIndex(w => w.word && w.word.toLowerCase() === wordKey);
+    if (idx !== -1) {
+      const btn = frame.querySelector('[data-idx="'+idx+'"]');
+      if (btn) selectWord(DATA.words[idx], idx, btn);
+      return;
+    }
+    const rootMatch = findRootByElement(query);
+    if (rootMatch && rootMatch !== rootId) {
+      location.href = 'detail.html?root=' + encodeURIComponent(rootMatch);
+      return;
+    }
+    const wordMatch = WORD_TO_ROOT[wordKey];
+    if (wordMatch) {
+      location.href = 'detail.html?root=' + encodeURIComponent(wordMatch) + '&word=' + encodeURIComponent(wordKey);
+      return;
+    }
+    const standaloneWord = WORDS[wordKey];
+    if (standaloneWord) { selectWord(standaloneWord, null, null); return; }
+    alert('"' + query + '"를 찾을 수 없어요');
+  });
+
+  function applyUiLang() {
+    document.getElementById('backBtn').textContent = t('back');
+    document.getElementById('completeBtn').textContent = t('complete');
+    document.getElementById('searchBox').placeholder = t('searchPh');
+    document.getElementById('progressNote').textContent = t('progressNote')(DATA.words.length, picked.size);
+    document.querySelectorAll('[data-i18n-key]').forEach(el => {
+      const key = el.dataset.i18nKey;
+      if (UI_STRINGS.ko[key] !== undefined) el.textContent = t(key);
+    });
+  }
+  document.getElementById('uiLangSelect').value = uiLang;
+  document.getElementById('tgtLangSelect').value = tgtLang;
+  applyUiLang();
+
+  const settingsBackdrop = document.getElementById('settingsModalBackdrop');
+  document.getElementById('settingsGearBtn').addEventListener('click', () => settingsBackdrop.classList.add('show'));
+  document.getElementById('settingsModalClose').addEventListener('click', () => settingsBackdrop.classList.remove('show'));
+  settingsBackdrop.addEventListener('click', (e) => { if (e.target === settingsBackdrop) settingsBackdrop.classList.remove('show'); });
+
+  // 모바일: 나무 전체화면 ↔ 콘텐츠(단어/퀴즈) 전체화면 전환
+  function showContentMobile() { rightPane.classList.add('mobile-active'); }
+  function showTreeMobile() { rightPane.classList.remove('mobile-active'); }
+  document.getElementById('btnBackToTreeMobile').addEventListener('click', showTreeMobile);
+
+  function rerenderCurrentView() {
+    if (lastSelected) {
+      selectWord(lastSelected.w, lastSelected.idx, lastSelected.btn);
+    } else {
+      renderQuizMenu();
+    }
+  }
+
+  document.getElementById('uiLangSelect').addEventListener('change', (e) => {
+    uiLang = e.target.value;
+    localStorage.setItem('wordroot_ui_lang', uiLang);
+    applyUiLang();
+    rerenderCurrentView();
+  });
+
+  document.getElementById('tgtLangSelect').addEventListener('change', (e) => {
+    tgtLang = e.target.value;
+    localStorage.setItem('wordroot_tgtlang', tgtLang);
+    rerenderCurrentView();
+  });
+
+  document.getElementById('goQuizBtn').addEventListener('click', () => { lastSelected = null; if (typeof showContentMobile === 'function') showContentMobile(); renderQuizMenu(); });
+}
+
+document.getElementById('backBtn').addEventListener('click', () => { location.href = 'index.html'; });
+document.getElementById('completeBtn').addEventListener('click', () => {
+  location.href = 'index.html?harvested=' + encodeURIComponent(rootId);
+});
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js").catch(() => {});
+}
+</script>
+</body>
+</html>

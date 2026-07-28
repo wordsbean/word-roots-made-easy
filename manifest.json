@@ -1,0 +1,17 @@
+{
+  "name": "Word Roots Made Easy - Lingo Power",
+  "short_name": "Word Roots",
+  "description": "655개 영어 어근을 나무처럼 탐험하며 어원, 파생 단어, 예문을 배우고 6가지 퀴즈로 복습하는 어휘 학습 앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#E8D9B5",
+  "theme_color": "#6B8F5C",
+  "orientation": "any",
+  "lang": "ko",
+  "icons": [
+    { "src": "icons/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
